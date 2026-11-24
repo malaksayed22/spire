@@ -127,6 +127,19 @@ test.describe('UI-03 page data loading', () => {
     await expect(page.getByText('The server could not be reached', { exact: true })).toBeHidden();
   });
 
+  test('switching identity on a data page does not keep the previous persona\'s rows', async ({ page }) => {
+    await signIn(page, 'it');
+    await page.goto('/fleet');
+    await expect(page.getByText('sv-ruh-01')).toBeVisible();
+
+    await page.getByRole('button', { name: /^Account menu/ }).click();
+    await page.getByRole('menuitem', { name: 'Switch demo identity' }).click();
+    await page.getByRole('menuitemradio', { name: PERSONA_LABEL.ceo }).click();
+
+    await expect(page.getByRole('heading', { name: /^Evening, Maya/ })).toBeVisible();
+    await expect(page.getByText('sv-ruh-01')).toBeHidden();
+  });
+
   test('Fleet loads for IT', async ({ page }) => {
     await signIn(page, 'it');
 
