@@ -19,10 +19,7 @@ import type { PressKeyEvent } from './keyboard';
 import { useDomAttributes } from './useDomAttributes';
 import { useMergedRef } from './useMergedRef';
 
-type MenuEntry =
-  | { id: 'switch'; kind: 'switch' }
-  | { id: PersonaId; kind: 'persona' }
-  | { id: 'sign-out'; kind: 'sign-out' };
+type MenuEntry = { id: 'switch'; kind: 'switch' } | { id: PersonaId; kind: 'persona' };
 
 const MENU_WIDTH = 288;
 const BACKDROP_TOP_OVERSCAN = 96;
@@ -93,13 +90,13 @@ const MenuRow = ({ label, icon, leading, detail, role, checked, expanded, traili
 };
 
 /**
- * Account menu: who is signed in, a switch between the demo identities, and sign out.
+ * Account menu: who is acting, and a switch between the demo identities.
  * An ARIA menu: ArrowUp/Down/Home/End move, Enter or Space activates (the Pressable turns both into a press), Escape closes and returns focus to the button.
  */
 export const AccountMenu = () => {
   const router = useRouter();
   const persona = useSessionInfo();
-  const { switchPersona, logout } = useSpireActions();
+  const { switchPersona } = useSpireActions();
   const { width, height } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const [switchOpen, setSwitchOpen] = useState(false);
@@ -116,7 +113,6 @@ export const AccountMenu = () => {
   const entries: readonly MenuEntry[] = [
     { id: 'switch', kind: 'switch' },
     ...(switchOpen ? demoAccounts.map((account): MenuEntry => ({ id: account.personaId, kind: 'persona' })) : []),
-    { id: 'sign-out', kind: 'sign-out' },
   ];
 
   const close = useCallback((returnFocus: boolean) => {
@@ -150,11 +146,7 @@ export const AccountMenu = () => {
 
   const activate = (entry: MenuEntry): void => {
     if (entry.kind === 'switch') setSwitchOpen((current) => !current);
-    else if (entry.kind === 'persona') void handleSwitch(entry.id);
-    else {
-      close(false);
-      void logout();
-    }
+    else void handleSwitch(entry.id);
   };
 
   const onKey = (entry: MenuEntry, index: number) => (event: PressKeyEvent) => {
@@ -214,7 +206,7 @@ export const AccountMenu = () => {
         ref={setTriggerRef}
         role="button"
         accessibilityLabel={`Account menu, ${persona.displayName}`}
-        accessibilityHint="Switch demo identity or sign out"
+        accessibilityHint="Switch demo identity"
         aria-expanded={open}
         onPress={() => (open ? close(true) : setOpen(true))}
         {...focusHandlers}
@@ -260,30 +252,17 @@ export const AccountMenu = () => {
                     />
                   );
                 }
-                if (entry.kind === 'persona') {
-                  const account = demoAccounts.find((candidate) => candidate.personaId === entry.id);
-                  if (!account) return null;
-                  return (
-                    <MenuRow
-                      key={entry.id}
-                      role="menuitemradio"
-                      leading={<Avatar initials={account.initials} size={28} />}
-                      label={account.name}
-                      detail={account.title}
-                      checked={account.personaId === persona.personaId}
-                      disabled={switching}
-                      onPress={() => activate(entry)}
-                      onKey={onKey(entry, index)}
-                      setNode={setNode(entry.id)}
-                    />
-                  );
-                }
+                const account = demoAccounts.find((candidate) => candidate.personaId === entry.id);
+                if (!account) return null;
                 return (
                   <MenuRow
                     key={entry.id}
-                    role="menuitem"
-                    icon="log-out"
-                    label="Sign out"
+                    role="menuitemradio"
+                    leading={<Avatar initials={account.initials} size={28} />}
+                    label={account.name}
+                    detail={account.title}
+                    checked={account.personaId === persona.personaId}
+                    disabled={switching}
                     onPress={() => activate(entry)}
                     onKey={onKey(entry, index)}
                     setNode={setNode(entry.id)}

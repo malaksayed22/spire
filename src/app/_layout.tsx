@@ -1,4 +1,4 @@
-import { Redirect, Slot, usePathname } from 'expo-router';
+import { Slot } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import '@/features/blocks/builtins';
 import '@/extensions';
+import { ConnectionError } from '@/features/auth/ConnectionError';
 import { AppShell } from '@/features/shell/AppShell';
 import { ShellProvider } from '@/features/shell/ShellProvider';
 import { useAuthStatus } from '@/state/hooks';
@@ -18,27 +19,20 @@ import '../theme/webGlobalStyles';
 
 SplashScreen.preventAutoHideAsync();
 
-const LOGIN_ROUTE = '/login';
-
 /**
- * Route guard. Signed-out visitors are sent to /login, signed-in users leave it, and the shell
- * (sidebar, audit pane) only exists for signed-in users. The Slot stays mounted so the navigator is always ready.
+ * There is no sign-in screen: the app opens a session by itself. While that happens the screen is blank, and if the
+ * server cannot be reached a Retry state covers the app. The Slot stays mounted so the navigator is always ready.
  */
 const AuthGate = () => {
   const status = useAuthStatus();
-  const pathname = usePathname();
-  const onLogin = pathname === LOGIN_ROUTE;
-
-  const redirect =
-    status === 'anonymous' && !onLogin ? LOGIN_ROUTE : status === 'authenticated' && onLogin ? '/' : null;
 
   return (
     <>
-      <AppShell chrome={status === 'authenticated' && !onLogin}>
+      <AppShell chrome={status === 'authenticated'}>
         <Slot />
       </AppShell>
       {status === 'loading' ? <View style={styles.loading} pointerEvents="none" /> : null}
-      {redirect ? <Redirect href={redirect} /> : null}
+      {status === 'anonymous' ? <ConnectionError /> : null}
     </>
   );
 };

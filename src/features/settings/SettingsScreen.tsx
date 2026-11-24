@@ -196,16 +196,12 @@ const ShortcutsSection = () => (
 
 const AccountSection = () => {
   const session = useSessionInfo();
-  const { logout } = useSpireActions();
   if (!session) return null;
   return (
     <Section title="Account">
       <Fact label="Name" value={session.displayName} />
       <Fact label="Title" value={session.title} />
       <Fact label="Role" value={roleLabels[session.role]} />
-      <View style={styles.signOut}>
-        <Button label="Sign out" icon="log-out" onPress={() => void logout()} />
-      </View>
     </Section>
   );
 };
@@ -291,5 +287,4 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     backgroundColor: colors.interactive,
   },
-  signOut: { alignItems: 'flex-start' },
 });

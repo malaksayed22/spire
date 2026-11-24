@@ -3,9 +3,9 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSessionInfo } from '@/state/hooks';
 import { layout, spacing } from '@/theme/tokens';
 import { AppText } from '@/ui/AppText';
-import { Chip } from '@/ui/Chip';
 import { COMPOSER_PLACEHOLDER } from './Composer';
 import { CommandBar } from './CommandBar';
+import { SuggestionCard } from './SuggestionCard';
 import { useSubmitPrompt } from './useSubmitPrompt';
 
 const greeting = (): string => {
@@ -19,8 +19,8 @@ const NARROW_WIDTH = 560;
 const NARROW_DISPLAY = { fontSize: 34, lineHeight: 42 } as const;
 
 /**
- * The Playground. A calm, centred start: the greeting, the persona's suggested prompts as chips, and one
- * generous command card. The suggestions come from the signed-in role, so the box is never blank.
+ * The Playground. A calm, centred start: the greeting, one generous command card, and the persona's suggested
+ * prompts as a row of cards beneath it. The suggestions come from the signed-in role, so the box is never blank.
  */
 export const EmptyConversation = () => {
   const persona = useSessionInfo();
@@ -38,20 +38,26 @@ export const EmptyConversation = () => {
           </AppText>
         </View>
 
-        <View style={styles.composer}>
-          {seeds.length > 0 ? (
-            <View style={styles.chips} role="group" aria-label="Suggested prompts">
-              {seeds.map((prompt) => (
-                <Chip key={prompt} label={prompt} maxLines={2} onPress={() => submit(prompt)} />
-              ))}
-            </View>
-          ) : null}
+        <View style={styles.body}>
           <CommandBar
             variant="hero"
             disabled={false}
             placeholder={COMPOSER_PLACEHOLDER}
             onSubmit={({ text, attachments, invoke }) => submit(text, { attachments, invoke })}
           />
+
+          {seeds.length > 0 ? (
+            <View style={styles.suggestions}>
+              <AppText variant="label" tone="muted">
+                Try asking
+              </AppText>
+              <View style={styles.cards} role="group" aria-label="Suggested prompts">
+                {seeds.map((prompt) => (
+                  <SuggestionCard key={prompt} prompt={prompt} onPress={submit} />
+                ))}
+              </View>
+            </View>
+          ) : null}
         </View>
       </View>
     </ScrollView>
@@ -70,6 +76,7 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: layout.contentMaxWidth, alignSelf: 'center', gap: spacing.xxl + spacing.xl },
   greeting: { alignItems: 'center', justifyContent: 'center' },
   greetingText: { textAlign: 'center' },
-  composer: { gap: spacing.md },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  body: { gap: spacing.xl },
+  suggestions: { gap: spacing.sm },
+  cards: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
 });

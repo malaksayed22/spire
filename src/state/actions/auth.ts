@@ -3,17 +3,15 @@ import { z } from 'zod';
 import * as api from '@/api/endpoints';
 import { setAuthToken, setUnauthorizedHandler } from '@/api/client';
 import { isApiError } from '@/api/errors';
-import type { ApiError } from '@/api/errors';
 import { clearPrefs, clearToken, readPrefsJson, readToken, writePrefsJson, writeToken } from '@/api/storage';
 import type { Mode, SessionInfo } from '@/contract/api';
 import type { PersonaId, Session } from '@/domain/types';
+import { DEFAULT_PERSONA_ID, DEMO_PASSWORD } from '@/features/auth/demoAccounts';
 
 import { DEFAULT_PREFS } from '../types';
 import type { Prefs } from '../types';
 import { abortAllRuns } from './context';
 import type { ActionContext } from './context';
-
-export type LoginResult = { ok: true } | { ok: false; error: ApiError };
 
 const FLUSH_TIMEOUT_MS = 2000;
 
@@ -75,54 +73,45 @@ export const createAuthActions = (ctx: ActionContext) => {
     await loadWorkspace(ctx, session);
   };
 
-  // A 401 on any authenticated call means the token is gone: drop everything and let the route guard show /login.
+  /** There is no sign-in screen: with no usable session the app enters as the default demo persona. */
+  const enterAsDefaultPersona = async (): Promise<boolean> => {
+    try {
+      const response = await api.login(DEFAULT_PERSONA_ID, DEMO_PASSWORD);
+      await enter(response.token, response.session);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // A 401 on any authenticated call means the token is gone: drop everything and start a fresh session.
   setUnauthorizedHandler(() => {
-    if (getState().auth.status === 'authenticated') void clearLocalIdentity(ctx);
+    if (getState().auth.status === 'authenticated') void clearLocalIdentity(ctx).then(bootstrap);
   });
 
+  /** Resumes the stored session, or starts a new one. Ends `anonymous` only when the server cannot be reached. */
   const bootstrap = async (): Promise<void> => {
     dispatch({ type: 'auth-loading' });
     const token = await readToken();
-    if (token === null) {
-      dispatch({ type: 'auth-anonymous' });
-      return;
-    }
-    setAuthToken(token);
-    try {
-      const session = await api.fetchMe();
-      dispatch({ type: 'auth-authenticated', token, session });
-      await loadWorkspace(ctx, session);
-    } catch (error) {
-      if (isApiError(error) && error.code === 'unauthenticated') {
-        await clearLocalIdentity(ctx);
+    if (token !== null) {
+      setAuthToken(token);
+      try {
+        const session = await api.fetchMe();
+        dispatch({ type: 'auth-authenticated', token, session });
+        await loadWorkspace(ctx, session);
         return;
+      } catch (error) {
+        if (!isApiError(error) || error.code !== 'unauthenticated') {
+          // The server is unreachable: keep the stored token for the next attempt.
+          setAuthToken(null);
+          dispatch({ type: 'auth-anonymous' });
+          return;
+        }
+        await clearLocalIdentity(ctx);
+        dispatch({ type: 'auth-loading' });
       }
-      // The server is unreachable: keep the stored token for the next attempt, but show the sign-in screen.
-      setAuthToken(null);
-      dispatch({ type: 'auth-anonymous' });
     }
-  };
-
-  const login = async (personaId: PersonaId, password: string): Promise<LoginResult> => {
-    try {
-      const response = await api.login(personaId, password);
-      await enter(response.token, response.session);
-      return { ok: true };
-    } catch (error) {
-      if (isApiError(error)) return { ok: false, error };
-      throw error;
-    }
-  };
-
-  const logout = async (): Promise<void> => {
-    abortAllRuns(ctx);
-    await Promise.race([ctx.persistence.flushAll(), wait(FLUSH_TIMEOUT_MS)]);
-    try {
-      await api.logout();
-    } catch {
-      // The local sign-out below is what matters; an unreachable server must not trap the user.
-    }
-    await clearLocalIdentity(ctx);
+    if (!(await enterAsDefaultPersona())) dispatch({ type: 'auth-anonymous' });
   };
 
   const switchPersona = async (personaId: PersonaId): Promise<boolean> => {
@@ -173,5 +162,5 @@ export const createAuthActions = (ctx: ActionContext) => {
     void writePrefsJson(JSON.stringify(prefs));
   };
 
-  return { bootstrap, login, logout, switchPersona, setMode, toggleSource, updatePrefs };
+  return { bootstrap, switchPersona, setMode, toggleSource, updatePrefs };
 };

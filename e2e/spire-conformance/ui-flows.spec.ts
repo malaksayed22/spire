@@ -1,7 +1,6 @@
 ﻿import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { DEMO_PASSWORD } from './api-helpers';
 import type { PersonaId } from './api-helpers';
 
 const PERSONA_LABEL: Record<PersonaId, string> = {
@@ -10,11 +9,21 @@ const PERSONA_LABEL: Record<PersonaId, string> = {
   it: 'Lina Park, IT Operations Lead',
 };
 
+const FIRST_NAME: Record<PersonaId, string> = { ceo: 'Maya', cfo: 'Omar', it: 'Lina' };
+
+const accountMenuButton = (page: Page) => page.getByRole('button', { name: /^Account menu/ });
+
+/** There is no sign-in page: the app opens as the default persona, and the account menu switches to another. */
 const signIn = async (page: Page, personaId: PersonaId) => {
-  await page.goto('/login');
-  await page.getByRole('radio', { name: PERSONA_LABEL[personaId] }).click();
-  await page.getByRole('textbox', { name: 'Password' }).fill(DEMO_PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.goto('/');
+  await expect(messageBox(page)).toBeVisible();
+  const account = accountMenuButton(page);
+  if ((await account.getAttribute('aria-label'))?.includes(FIRST_NAME[personaId])) return;
+
+  await account.click();
+  await page.getByRole('menuitem', { name: 'Switch demo identity' }).click();
+  await page.getByRole('menuitemradio', { name: PERSONA_LABEL[personaId] }).click();
+  await expect(account).toHaveAttribute('aria-label', new RegExp(FIRST_NAME[personaId]));
   await expect(messageBox(page)).toBeVisible();
 };
 
@@ -22,6 +31,76 @@ const signIn = async (page: Page, personaId: PersonaId) => {
 const messageBox = (page: Page) => page.getByLabel('Message Spire');
 
 const approvalDialog = (page: Page) => page.getByRole('alertdialog');
+
+test.describe('UI-00 no sign-in page', () => {
+  test('opens straight into the playground as the default persona', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { name: /^(Morning|Afternoon|Evening), Omar/ })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(page.getByLabel('Password')).toHaveCount(0);
+  });
+
+  test('has no sign-out entry in the account menu or settings', async ({ page }) => {
+    await signIn(page, 'cfo');
+    await accountMenuButton(page).click();
+    await expect(page.getByRole('menuitem', { name: 'Switch demo identity' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    await page.goto('/settings');
+
+    await expect(page.getByText('Chief Financial Officer', { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
+  });
+
+  test('a session the server no longer knows is replaced without asking', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('spire.token', 'not-a-real-token'));
+
+    await page.goto('/');
+
+    await expect(messageBox(page)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^(Morning|Afternoon|Evening), Omar/ })).toBeVisible();
+  });
+
+  test('the old /login address leads nowhere special', async ({ page }) => {
+    await page.goto('/login');
+
+    await expect(page.getByLabel('Password')).toHaveCount(0);
+    await expect(page.getByRole('radio')).toHaveCount(0);
+  });
+});
+
+test.describe('UI-04 playground suggestions', () => {
+  test('sit under the message box as cards, and one sends its prompt', async ({ page }) => {
+    await signIn(page, 'cfo');
+    const cards = page.getByRole('group', { name: 'Suggested prompts' }).getByRole('button');
+    await expect(cards).toHaveCount(3);
+
+    const inputBox = await messageBox(page).boundingBox();
+    const firstCard = await cards.first().boundingBox();
+    expect(inputBox && firstCard && firstCard.y > inputBox.y + inputBox.height).toBe(true);
+
+    await page.getByRole('button', { name: 'What is our laptop refresh policy?' }).click();
+
+    await expect(page.getByText('What is our laptop refresh policy?').first()).toBeVisible();
+    await expect(page).toHaveURL(/\/session\//);
+  });
+
+  test('stay inside the screen on a phone-width window', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await signIn(page, 'cfo');
+
+    const cards = page.getByRole('group', { name: 'Suggested prompts' }).getByRole('button');
+    await expect(cards).toHaveCount(3);
+    for (const card of await cards.all()) {
+      const box = await card.boundingBox();
+      expect(box && box.x >= 0 && box.x + box.width <= 375).toBe(true);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+  });
+});
 
 test.describe('UI-01 command palette opens from the top bar', () => {
   test('puts a slash in the message box, focuses it and lists the commands', async ({ page }) => {
