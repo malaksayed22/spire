@@ -1,0 +1,17 @@
+PALETTE items: [
+  '/invoices Reconcile invoices Odoo Finance MCP · compare vendor invoices with physical inventory',
+  '/inventory Check inventory Asset Mgmt MCP · laptop stock by model and location',
+  '/fleet Server fleet Asset Mgmt MCP · server specs, age and warranty'
+] (8 total, from GET /api/commands)
+TEMPLATE in composer: Show our MacBook Pro inventory
+REQUEST BODY to /api/agent/run: {"conversationId":"ses_mwutryeo9o9xhz","messageId":"msg_mwutryeolv254c","prompt":"Show our MacBook Pro inventory","directive":null,"invoke":{"commandId":"inventory","toolId":"asset-mgmt"},"sources":["internal-it-db","odoo-erp","global-procurement","supplier-api-v3","policy-library"],"previousScenarioId":null,"attachments":[]}
+invoke = {"commandId":"inventory","toolId":"asset-mgmt"} | directive = null
+APPROVAL CARD shown; confirm button label: Submit request
+GATE CALLS (cfo, double click): ["challenge:ACT-0ad4efbd","  -> challenge 200","execute:ACT-0ad4efbd","  -> execute 200"]
+execute requests = 1 | audit before {"total":12,"writes":1} after {"total":14,"writes":2}
+CARD: Committed · ADT-73027
+CEO mode badge: Mode: Read-only
+GATE CALLS (ceo): ["challenge:ACT-d174e345","  -> challenge 403"]
+execute requests = 0 | audit writes before/after 1 1 (no write)
+CARD still pending, "Committed" shown? false
+AFTER switching mode and approving: Committed shown; audit writes 2 | gate: ["challenge:ACT-d174e345","  -> challenge 403","challenge:ACT-d174e345","  -> challenge 200","execute:ACT-d174e345","  -> execute 200"]

@@ -1,0 +1,27 @@
+
+## ceo: menu = ["Playground","Workspaces","Decisions","Agent Studio"]
+{"persona":"ceo","route":"/workspaces","nav":"Workspaces","loading":true,"title":"Workspaces · Veridian Dynamics Spire","h1":"Session Memory|Workspaces|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer","content":3,"empty":true,"error":{"retry":true,"corr":true,"alert":true},"retryRecovers":true,"reloadUrl":"/workspaces","reloadOk":true}
+node:events:486
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: ENOSPC: no space left on device, write
+    at writeSync (node:fs:922:3)
+    at SyncWriteStream._write (node:internal/fs/sync_write_stream:27:5)
+    at writeOrBuffer (node:internal/streams/writable:570:12)
+    at _write (node:internal/streams/writable:499:10)
+    at Writable.write (node:internal/streams/writable:508:10)
+    at console.value (node:internal/console/constructor:308:16)
+    at console.log (node:internal/console/constructor:395:26)
+    at log (C:\Users\malak_tkw20pj\Downloads\status-board\status-board\docs\conformance\phase2-probes\uiB-pg01.js:17:56)
+    at C:\Users\malak_tkw20pj\Downloads\status-board\status-board\docs\conformance\phase2-probes\uiB-pg01.js:73:7
+Emitted 'error' event on SyncWriteStream instance at:
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  errno: -4055,
+  syscall: 'write',
+  code: 'ENOSPC'
+}
+
+Node.js v24.11.0

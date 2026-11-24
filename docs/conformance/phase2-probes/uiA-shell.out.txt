@@ -1,0 +1,53 @@
+== DP-08 plane widths (right pane open) ==
+1280: left 248px = 19.4% | centre 724.8px = 56.6% | right 307.2px = 24% -> IN RANGE
+1440: left 259.2px = 18% | centre 835.2px = 58% | right 345.6px = 24% -> IN RANGE
+1920: left 345.6px = 18% | centre 1113.6px = 58% | right 460.8px = 24% -> IN RANGE
+
+== MK-02 top bar ==
+title text: " |  |  |  |  | Veridian Dynamics Spire |  | OH | "
+title centre x = 720 viewport centre = 720
+  [Toggle left rail] title="Collapse or expand the left rail (Ctrl+B)" keys="Control+B Meta+B" size=44x44
+  [Show execution graph] title="Open Run settings at the Execution Graph" keys=null size=44x44
+  [Toggle Run settings pane] title="Show or hide the Run settings pane (Ctrl+.)" keys="Control+. Meta+." size=44x44
+  [Open templates and commands] title="Templates and commands (Ctrl+K)" keys="Control+K Meta+K" size=44x44
+  [Home] title="Go to the Playground (Ctrl+Shift+H)" keys="Control+Shift+H Meta+Shift+H" size=44x44
+  [Settings] title="Settings" keys=null size=44x44
+  [Account menu] name="Account menu, Omar Haddad" title="Account menu" haspopup=menu size=64x44
+  button count in bar: 7 (5 + settings + account = 7)
+
+== top bar effects ==
+menu click: left rail present=false; centre 835.2px -> 1094.4px (58% -> 76%) aria-expanded=false
+menu click again: left rail present=true; aria-expanded=true
+panel click: right present=false; aria-pressed=false
+flow click: right present=true; Execution Graph heading y=145 (in view: true)
+tag click: palette entries in DOM = 8 | focus = Message Spire
+gear click -> /settings | h1 count: 1 | document.title: Settings · Veridian Dynamics Spire
+home click -> /
+
+== shortcuts (one window keydown listener) ==
+Ctrl+B: left rail true -> false
+Ctrl+.: right pane true -> false
+Ctrl+Shift+H from /settings -> /
+Meta+B (Cmd+B): left rail -> false
+Ctrl+K from /settings -> url / | palette entries in DOM: 8 | focus: Message Spire
+
+== account menu (keyboard) ==
+Enter opens menu: {"role":true,"items":["menuitem:Switch demo identity","menuitem:Sign out"],"focus":"Switch demo identity"}
+ArrowDown->Sign out | ArrowDown->Switch demo identity | ArrowDown->Sign out | ArrowUp->Switch demo identity | End->Sign out | Home->Switch demo identity
+Enter on "Switch demo identity" expands: ["Maya Chen, Chief Executive Officer checked=false","Omar Haddad, Chief Financial Officer checked=true","Lina Park, IT Operations Lead checked=false"]
+Escape: menus open = 0 | focus returns to Account menu, Omar Haddad
+outside click closes: menus open = 0
+switch to Lina Park -> signed in as Lina: true | url / | nav: ["\nPlayground","\nWorkspaces","\nDecisions","\nAgent Studio","\nFleet Management"]
+
+== DP-10 right pane persistence ==
+close button title: Close the Run settings pane (Ctrl+.) | keys: Control+. Meta+.
+after close: right present = false | prefs = {"collapsedGroups":[],"rightPaneOpen":false}
+after reload: right present = false
+Ctrl+. reopens: right present = true | prefs = {"collapsedGroups":[],"rightPaneOpen":true}
+after 2nd reload: right present = true
+
+== </> raw toggle ==
+switch aria-checked false | title: Show raw stream events
+after click aria-checked true | raw heading = 1 | honest empty text = 1
+
+console errors: []

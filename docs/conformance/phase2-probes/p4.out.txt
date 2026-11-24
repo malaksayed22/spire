@@ -1,0 +1,16 @@
+LOGIN title: Sign in · Veridian Dynamics Spire | radios: 3 | password labelled: 1 | hint shown: true
+WRONG PASSWORD: stays on http://localhost:8082/login | inline error shown | token stored = null
+KEYBOARD SUBMIT (Enter in password field): -> http://localhost:8082/
+DISAMBIGUATION choice request: directive = {"scenarioId":"delete-account","params":{"user":"j.alvarez"}} | prompt = Delete the user account j.alvarez
+DESTRUCTIVE card: confirm disabled until password typed = true
+WRONG CONFIRM PASSWORD: inline error shown, card still pending; gate = ["challenge 403"]
+RIGHT PASSWORD: committed; gate = ["challenge 403","challenge 200","execute 200"]
+RELOAD restores approval state: Committed · ADT-73032 | /session/ses_mwutsm2svsnv3y
+RELOAD steps in right pane: ["Parsing intent","Done","Done","Done"]
+SEARCH requests to server: ["jordan"] | result rows: 6
+SWITCH to ceo: url / | greeting has Maya: true | IT conversation hidden: true | menu has Fleet: false
+MODE switch aria-checked: false | title: Read-only: the agent can only read from systems of record. Executing: approved actions are written to them. Press to switch.
+MODE toggled -> aria-checked: true
+UNKNOWN ROUTE: url /no-such-page | title: Page not found · Veridian Dynamics Spire | home link: 1
+STALE TOKEN: / -> /login | token cleared: null
+BLOCKED STORAGE: signed in and usable at / | page errors: []

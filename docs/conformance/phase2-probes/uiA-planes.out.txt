@@ -1,0 +1,74 @@
+== DP-09 plane isolation ==
+right: alerts=1 reload-buttons=1 | left=true right=false centre-composer=true | other planes: composer value="still typing" right pane checkbox clicked | top bar still navigates (/settings)
+   after "Reload this panel": alerts=0 left=true right=true
+left: alerts=1 reload-buttons=1 | left=false right=true centre-composer=true | other planes: composer value="still typing" | top bar still navigates (/settings)
+   after "Reload this panel": alerts=0 left=true right=true
+centre: alerts=1 reload-buttons=1 | left=true right=true centre-composer=false | other planes: right pane checkbox clicked tree group toggled | top bar still navigates (/settings)
+   after "Reload this panel": alerts=0 left=true right=true
+
+== DP-13 Session Memory tree ==
+header: "Session Memory"
+role=tree: true | role=group containers: 3
+   {"label":"Today, 3 sessions","level":"1","expanded":"true","selected":null,"tab":"0","h":44}
+   {"label":"Cross-reference our physical MacBook inve…, 20:20","level":"2","expanded":null,"selected":"false","tab":"-1","h":44}
+   {"label":"Cross-reference our physical MacBook inve…, 20:19","level":"2","expanded":null,"selected":"false","tab":"-1","h":44}
+   {"label":"Q3 Odoo Reconciliation, 18:09","level":"2","expanded":null,"selected":"false","tab":"-1","h":44}
+   {"label":"Yesterday, 1 session","level":"1","expanded":"true","selected":null,"tab":"-1","h":44}
+   {"label":"Laptop refresh policy, Mon 23 Nov","level":"2","expanded":null,"selected":"false","tab":"-1","h":44}
+   {"label":"Earlier, 1 session","level":"1","expanded":"true","selected":null,"tab":"-1","h":44}
+   {"label":"CapEx decisions, Sun 22 Nov","level":"2","expanded":null,"selected":"false","tab":"-1","h":44}
+exactly one tabbable row (roving tabindex): true
+search input height: 44 (wrapper 44)
+truncated label style: ellipsis/nowrap
+   ArrowDown -> treeitem:Today, 3 sessions
+   ArrowDown -> treeitem:Cross-reference our physical MacBook inve…, 20:20
+   ArrowUp -> treeitem:Today, 3 sessions
+   End -> treeitem:CapEx decisions, Sun 22 Nov
+   Home -> treeitem:Today, 3 sessions
+   ArrowLeft -> treeitem:Today, 3 sessions
+   ArrowRight -> treeitem:Today, 3 sessions
+   ArrowRight -> treeitem:Cross-reference our physical MacBook inve…, 20:20
+   ArrowLeft -> treeitem:Today, 3 sessions
+Left collapses group (aria-expanded): false | Right expands: true | prefs: {"collapsedGroups":[]}
+Enter on a session -> url /session/ses_mwv0rvn2ezbzby
+search "capex" -> ["Today, 1 session","Cross-reference our physical MacBook inve…, 20:20","Earlier, 1 session","CapEx decisions, Sun 22 Nov"]
+
+== DP-11 / DP-15 persona + mode visible without scrolling ==
+{"persona":true,"mode":true,"memory":true,"modeText":"Mode: Executing","navLabels":["Playground","Workspaces","Decisions","Agent Studio","CapEx Approvals"],"history":false}
+persona card height: 56 | active nav item aria-current: page
+
+== Settings page ==
+sections: Environment=true Default mode=true Keyboard shortcuts=true Account=true
+honest adapter label: true | version shown: true
+shortcut rows: ["Collapse or expand the left rail Ctrl/Cmd+B","Show or hide the Run settings pane Ctrl/Cmd+.","Open templates and commands Ctrl/Cmd+K","Go to the Playground Ctrl/Cmd+Shift+H","Send the message Enter","Add a new line in the message Shift+Enter","Open the commands and templates palette /","Cancel a dialog, close a menu or drawer, or close the palette Esc"]
+mode radios: ["Read-only=false","Executing=true"]
+after choosing Read-only: ["Read-only=true","Executing=false"] | left rail badge: Mode: Read-only
+account fields: Omar Haddad=true Chief Financial Officer=true Finance=true | Sign out buttons: 1
+
+== X-02 focus rings (Tab through the top bar) ==
+   {"name":"Settings","outline":"2px solid rgb(129, 140, 248)","ringVsSurround":5.69}
+   {"name":"Account menu, Omar Haddad","outline":"2px solid rgb(129, 140, 248)","ringVsSurround":5.69}
+   {"name":"Omar Haddad, Chief Financial Officer, online. Switch demo identity","outline":"2px solid rgb(129, 140, 248)","ringVsSurround":5.69}
+   {"name":"Executing mode","outline":"2px solid rgb(129, 140, 248)","ringVsSurround":5.69}
+   {"name":"Playground","outline":"2px solid rgb(129, 140, 248)","ringVsSurround":5.69}
+   {"name":"Workspaces","outline":"2px solid rgb(129, 140, 248)","ringVsSurround":5.69}
+   {"name":"Decisions","outline":"2px solid rgb(129, 140, 248)","ringVsSurround":5.69}
+   {"name":"Agent Studio","outline":"2px solid rgb(129, 140, 248)","ringVsSurround":5.69}
+   search wrapper outline: 2px solid rgb(129, 140, 248)
+
+== X-03 contrast (text >= 4.5:1) ==
+top bar: 9 text elements, minimum ratio 6.62 ("", 20px); lowest three: [6.62,6.62,6.62]
+left plane: 44 text elements, minimum ratio 5.71 ("Chief Financial Officer", 12px); lowest three: [5.71,5.71,6.62]
+right pane: 45 text elements, minimum ratio 6.62 ("Control & Audit Plane", 12px); lowest three: [6.62,6.62,6.62]
+lowest icon-button glyph ratios (>= 3 needed): [6.62,6.62,6.62]
+
+console errors (1440 session): []
+
+== X-01 / drawers at 375x812 ==
+overflow: {"scrollWidth":375,"clientWidth":375} | bar buttons: ["Toggle left rail:44x44","Show execution graph:44x44","Toggle Run settings pane:44x44","Open templates and commands:44x44","Home:44x44","Settings:44x44","Account menu, Omar Haddad:64x44"]
+title visible: true
+left drawer opened: {"dialog":"navigation panel","focusInside":true,"focus":"Omar Haddad, Chief Financial Officer, online. Switch demo identity"}
+Tab x40 inside drawer: times focus left the drawer = 0
+Esc: dialogs = 0 | focus returned to: Toggle left rail
+right drawer opened: {"dialog":"Run settings panel","focusInside":true,"focus":"Raw event view"}
+Esc: dialogs = 0 | focus returned to: Toggle Run settings pane

@@ -1,0 +1,27 @@
+== shortcuts (one window keydown listener) ==
+Ctrl+B: left rail true -> false
+Ctrl+.: right pane true -> false
+Ctrl+Shift+H from /settings -> /
+Meta+B (Cmd+B): left rail -> false
+Ctrl+K from /settings -> /settings (goes to the Playground, where the composer owns the palette)
+
+== account menu (keyboard) ==
+Enter opens menu: {"role":true,"items":["menuitem:Switch demo identity","menuitem:Sign out"],"focus":"Switch demo identity"}
+ArrowDown->Sign out | ArrowDown->Switch demo identity | ArrowDown->Sign out | ArrowUp->Switch demo identity | End->Sign out | Home->Switch demo identity
+Enter on "Switch demo identity" expands: []
+Escape: menus open = 0 | focus returns to Account menu, Omar Haddad
+outside click closes: menus open = 0
+switch to Lina Park -> signed in as Lina: true | url / | nav: ["\nPlayground","\nWorkspaces","\nDecisions","\nAgent Studio","\nFleet Management"]
+
+== DP-10 right pane persistence ==
+close button title: Close the Run settings pane (Ctrl+.) | keys: Control+. Meta+.
+after close: right present = false | prefs = {"collapsedGroups":[],"rightPaneOpen":false}
+after reload: right present = false
+Ctrl+. reopens: right present = true | prefs = {"collapsedGroups":[],"rightPaneOpen":true}
+after 2nd reload: right present = true
+
+== </> raw toggle ==
+switch aria-checked false | title: Show raw stream events
+after click aria-checked true | raw heading = 1 | honest empty text = 1
+
+console errors: []

@@ -1,0 +1,54 @@
+== MK-13 Grounding Sources ==
+checkboxes (role=checkbox, aria-checked): ["Internal IT Database=true","Odoo ERP=true","Global Procurement Portal=true","Supplier API v3=true","Policy Library=true","Legacy Asset Register=false"]
+external anchors: 6 [{"href":"https://erp.veridian.example/sources/internal-it-db","rel":"noopener noreferrer","name":"Open Internal IT Database in a new tab","w":44,"h":44},{"href":"https://erp.veridian.example/sources/odoo-erp","rel":"noopener noreferrer","name":"Open Odoo ERP in a new tab","w":44,"h":44}]
+anchor hrefs equal session.sources urls: true
+PUT /api/session/sources bodies: [{"enabledSourceIds":["internal-it-db","odoo-erp","global-procurement","supplier-api-v3","policy-library","legacy-asset-register"]},{"enabledSourceIds":["internal-it-db","global-procurement","supplier-api-v3","policy-library","legacy-asset-register"]}]
+after toggling Legacy (on) and Odoo ERP (off): ["Internal IT Database=true","Odoo ERP=false","Global Procurement Portal=true","Supplier API v3=true","Policy Library=true","Legacy Asset Register=true"]
+after reload: ["Internal IT Database=true","Odoo ERP=false","Global Procurement Portal=true","Supplier API v3=true","Policy Library=true","Legacy Asset Register=true"]
+
+== run (SC-01) ==
+aria-live: execution graph = polite | ledger = polite
+steps while running: ["Parsing intent: Done","Querying Odoo Finance MCP (source excluded): Waiting for a decision","Querying Asset Mgmt MCP: Fetching…","Cross-referencing invoices with inventory: Queued","Synthesizing data: Queued"]
+run request sources: ["internal-it-db","global-procurement","supplier-api-v3","policy-library","legacy-asset-register"] (Legacy on, Odoo off -> expect no odoo id, legacy id present)
+full run body keys: conversationId,messageId,prompt,directive,invoke,sources,previousScenarioId,attachments
+steps after run: ["Parsing intent: Done","Querying Odoo Finance MCP (source excluded): Waiting for a decision","Querying Asset Mgmt MCP: Done","Cross-referencing invoices with inventory: Done","Synthesizing data: Done"]
+
+== MK-12 / DP-21 ledger ==
+lines: 1 | all match [hh:mm:ss] ADT-xxxxx: STATUS = true | sample: ["[20:19:52] ADT-73001: OK"]
+last terminal line: "Ledger commit verified"
+server rows: 1 | ids in UI order (oldest first) equal reversed server order (server lists newest first): true
+ledger line font-family: JetBrainsMono_400Regular
+line title attr (local time + tz abbrev + UTC): "24 Nov 2026, 20:19:52 GMT+2 · 2026-11-24T18:19:52.744Z"
+detail ADT-73001: payload equals GET /api/audit requestPayload exactly = true (143 chars)
+  detail contains "Cross-reference our physical MacBook inv" = true
+  detail contains "asset-mgmt" = true
+  detail contains "ee300fde4ef545d5edd854102868b175c5437f86" = true
+  detail contains "2026-11-24T18:19:52.744Z" = true
+  local time label with tz abbreviation present: true
+  payload syntax-highlight distinct colours: 5
+pane controls: ["Close Run settings pane"] | any edit/delete/remove: false
+Changes only filter: 0 lines; server writes = 0
+
+== citations (DP-22): re-enable Odoo ERP, ask again in a new conversation ==
+second run sources include odoo-erp: true
+citation anchors: 5
+   {"href":"https://erp.veridian.example/invoices/INV-2026-0912","target":"_blank","rel":"noopener noreferrer","text":"Vendor bill INV-2026-0912 INV-2026-0912 · Odoo ERP Supports: INV-2026-0912 billed 40 units but 38 were counted"}
+   {"href":"https://erp.veridian.example/invoices/INV-2026-1004","target":"_blank","rel":"noopener noreferrer","text":"Vendor bill INV-2026-1004 INV-2026-1004 · Odoo ERP Supports: INV-2026-1004 billed 12 units but 10 were counted"}
+   {"href":"https://erp.veridian.example/invoices/INV-2026-1018","target":"_blank","rel":"noopener noreferrer","text":"Vendor bill INV-2026-1018 INV-2026-1018 · Odoo ERP Supports: INV-2026-1018 billed 18 units but 19 were counted"}
+
+== raw view ==
+raw event lines: 20 | types: ["run.started","steps.planned","step","ledger","block","citations","followups","run.finished"]
+
+== SC-12 collapsed pane keeps logging ==
+pane present: 0
+server audit rows before/after the prompt sent while collapsed: 3 -> 4
+pane present after Ctrl+. : 1 | ledger lines after re-opening: 4
+
+== ES-11 evidence ==
+evidence buttons in the feed: 14
+clicked: Show evidence for $17,093 | pane open: 1
+banner: "Evidence for $17,093"
+Clear button present: 1
+after Clear banner count: 0
+
+console errors: []

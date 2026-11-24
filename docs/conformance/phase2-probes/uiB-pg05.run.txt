@@ -1,0 +1,26 @@
+
+### Workspaces (/workspaces) as ceo: 8 interactive elements
+| button[button] "Open" | click | OK: URL -> /session/ses_<id>; requests: POST /api/agent/run, PUT /api/conversations/ses_mwv0uod7lp0t8e |
+| button[button] "Delete" | click | OK: page text changed (new: "Delete the workspace "Board preparation"? This removes it and its pinn") |
+| button[button] "Open" | click | OK: URL -> /session/ses_<id>; requests: POST /api/agent/run, PUT /api/conversations/ses_mwv0vgs8h71qhn |
+| button[button] "Delete" | click | OK: page text changed (new: "Delete the workspace "Leave planning"? This removes it and its pinned ") |
+| input "Name" | focus + typing | OK: takes focus and accepts text |
+| textarea "Description" | focus + typing | OK: takes focus and accepts text |
+| textarea "Prompt" | focus + typing | OK: takes focus and accepts text |
+| button[button] "Create workspace" | click | OK: page text changed (new: "Enter a name so you can find this workspace later. / Enter the prompt ") |
+keyboard: 6 distinct focus stops inside the page body, 6 show a 2px solid focus ring; first stops: Open > Delete > Name > Description > Prompt > Create workspace
+
+### Workspaces (/workspaces) as cfo: 8 interactive elements
+| button[button] "Open" | click | OK: URL -> /session/ses_<id>; requests: POST /api/agent/run, PUT /api/conversations/ses_mwv0wkjtznv760 |
+| button[button] "Delete" | click | OK: page text changed (new: "Delete the workspace "Q3 reconciliation"? This removes it and its pinn") |
+| button[button] "Open" | click | OK: URL -> /session/ses_<id>; requests: POST /api/agent/run, PUT /api/conversations/ses_mwv0xcxifbs3rn |
+| button[button] "Delete" | click | OK: page text changed (new: "Delete the workspace "CapEx review"? This removes it and its pinned pr") |
+| input "Name" | focus + typing | OK: takes focus and accepts text |
+| textarea "Description" | focus + typing | OK: takes focus and accepts text |
+| textarea "Prompt" | focus + typing | OK: takes focus and accepts text |
+| button[button] "Create workspace" | click | OK: page text changed (new: "Enter a name so you can find this workspace later. / Enter the prompt ") |
+keyboard: 6 distinct focus stops inside the page body, 6 show a 2px solid focus ring; first stops: Open > Delete > Name > Description > Prompt > Create workspace
+
+### Workspaces (/workspaces) as it: 8 interactive elements
+| button[button] "Open" | click | OK: URL -> /session/ses_<id>; requests: POST /api/agent/run, PUT /api/conversations/ses_mwv0yg48x8ec3c |
+| button[button] "Delete" | click | OK: page text changed (new: "Delete the workspace "Fleet health"? This removes it and its pinned pr") |

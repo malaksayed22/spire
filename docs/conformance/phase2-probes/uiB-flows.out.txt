@@ -1,0 +1,29 @@
+V1 focus only, no error yet: true
+V2 after blur of empty Name, inline error shown: true
+V3 typing clears the error instantly: true
+V4 submit with empty Prompt shows prompt error: true | focus moved to Prompt: true
+C1 POST /api/workspaces -> 201 {"id":"ws_38511066","createdAt":"2026-11-24T15:33:26.641Z","name":"Quarterly audit","description":"Checks ledger integrity every quarter.","prompt":"Verify the audit ledger chain and summarise the last 10 calls"}
+C2 card count after create: 3 | success message: 1
+C3 after reload the workspace is still listed: true | cards: 3
+D1 confirm step names the workspace: true
+D2 Keep workspace cancels (card still there, Delete button back): true
+D3 DELETE -> 200 | cards now: 2
+D4 after reload it stays deleted: true | cards: 2
+O1 Open navigated to /session/ses_<id> | run prompt: "Delete the user account for Jordan" | invoke: null | directive: null
+O2 pinned prompt ran; disambiguation answered; approval card present for the destructive request: true
+DEC1 sections Pending/Decided present: true | rows: 4 | risk badge: true | status Pending badge: true
+DEC2 says decisions are made in the conversation: true
+DEC3 local time with zone: "Requested 24 Nov 2026, 17:33 GMT+2" | ISO in title attr: 2026-11-24T15:33:29.292Z
+DEC4 Open conversation -> same session as the approval | approval card visible
+DEC5 after Decline the row is under Decided with status Declined: true | pending count text: 0
+AS1 Try buttons: 7 | disabled: 1
+AS2 tools: [["odoo-finance","invoices"],["odoo-hr","leave"],["asset-mgmt","inventory"],["procurement","approvals"],["policy-rag","policy"],["identity",null],["facility-mgmt","book"]]
+AS3 Try request body: {"prompt":"Show our MacBook Pro inventory","invoke":{"commandId":"inventory","toolId":"asset-mgmt"},"directive":null}
+AS4 navigated to /session/ses_<id>
+CX1 table rows: 8 | Review buttons (pending rows): 3
+CX2 formatted amounts present: true | status badges: Pending=5 Approved=3 Declined=2
+CX3 amount cell font family: JetBrainsMono_400Regular | request id font: JetBrainsMono_400Regular
+CX4 Review request body: {"prompt":"Review and approve CAPEX-2041: Rack cooling retrofit, Dubai data centre","directive":{"scenarioId":"approve-capex","params":{"request":"CAPEX-2041"}},"invoke":null}
+CX5 approval card "Approve CAPEX-2041" with its Review/Decline gate visible: true
+CX6 approved through the gate: Committed badge shown
+CX7 after approval the row reads: "CAPEX-2041\nRack cooling retrofit, Dubai data centre\nFacilitie \nSubmitted 19 Nov 2026, 10:00 GMT+2\n$48,200.00\nApproved\nDecided" | Review buttons left: 2

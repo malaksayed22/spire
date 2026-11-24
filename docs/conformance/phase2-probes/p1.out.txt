@@ -1,0 +1,16 @@
+LOGIN ceo: url=http://localhost:8082/ title="Playground · Veridian Dynamics Spire" menu=[ | Playground |  | Workspaces |  | Decisions |  | Agent Studio] Mode: Read-only
+LOGIN cfo: url=http://localhost:8082/ title="Playground · Veridian Dynamics Spire" menu=[ | Playground |  | Workspaces |  | Decisions |  | Agent Studio |  | CapEx Approvals] Mode: Executing
+LOGIN it: url=http://localhost:8082/ title="Playground · Veridian Dynamics Spire" menu=[ | Playground |  | Workspaces |  | Decisions |  | Agent Studio |  | Fleet Management] Mode: Executing
+LOGGED IN as cfo +5452ms storage keys: ["spire.token"]
+TIMELINE (ms since page start; prompt sent at 5733ms): {"stepRunning":5914,"stepsDone>=4":8156,"tableRows":8804,"chart":9231,"followups":9231}
+TABLE ROWS VISIBLE 427ms BEFORE run.finished rendered (followups chips); chart arrives after table: true
+SESSION URL http://localhost:8082/session/ses_mwutqe1rza51wl title: Cross-reference our physical MacBook inve… rows: 7
+RELOAD: url=http://localhost:8082/session/ses_mwutqe1rza51wl still logged in=true rows after reload=7
+RELOAD sidebar lists session: true
+HOME after reload lists session: true
+LOGOUT: url= http://localhost:8082/login localStorage= {} sessionStorage= {}
+LOGOUT: login page visible= true old conversation text gone= true
+GUARD: / ->  http://localhost:8082/login
+LOGS [
+  '[verbose] [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o'
+]

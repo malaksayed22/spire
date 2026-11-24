@@ -1,0 +1,200 @@
+[
+  {
+    "persona": "ceo",
+    "route": "/workspaces",
+    "nav": "Workspaces",
+    "loading": true,
+    "title": "Workspaces · Veridian Dynamics Spire",
+    "h1": "Workspaces|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 3,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": true,
+    "reloadUrl": "/workspaces",
+    "reloadOk": true
+  },
+  {
+    "persona": "ceo",
+    "route": "/decisions",
+    "nav": "Decisions",
+    "loading": true,
+    "title": "Decisions · Veridian Dynamics Spire",
+    "h1": "Decisions|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 0,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": false,
+    "reloadUrl": "/decisions",
+    "reloadOk": false
+  },
+  {
+    "persona": "ceo",
+    "route": "/agent-studio",
+    "nav": "Agent Studio",
+    "loading": true,
+    "title": "Agent Studio · Veridian Dynamics Spire",
+    "h1": "Agent Studio|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 7,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": true,
+    "reloadUrl": "/agent-studio",
+    "reloadOk": true
+  },
+  {
+    "persona": "cfo",
+    "route": "/workspaces",
+    "nav": "Workspaces",
+    "loading": true,
+    "title": "Workspaces · Veridian Dynamics Spire",
+    "h1": "Workspaces|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 3,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": true,
+    "reloadUrl": "/workspaces",
+    "reloadOk": true
+  },
+  {
+    "persona": "cfo",
+    "route": "/decisions",
+    "nav": "Decisions",
+    "loading": true,
+    "title": "Decisions · Veridian Dynamics Spire",
+    "h1": "Decisions|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 0,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": false,
+    "reloadUrl": "/decisions",
+    "reloadOk": false
+  },
+  {
+    "persona": "cfo",
+    "route": "/agent-studio",
+    "nav": "Agent Studio",
+    "loading": true,
+    "title": "Agent Studio · Veridian Dynamics Spire",
+    "h1": "Agent Studio|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 7,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": true,
+    "reloadUrl": "/agent-studio",
+    "reloadOk": true
+  },
+  {
+    "persona": "cfo",
+    "route": "/capex",
+    "nav": "CapEx Approvals",
+    "loading": true,
+    "title": "CapEx Approvals · Veridian Dynamics Spire",
+    "h1": "CapEx Approvals|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 8,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": true,
+    "reloadUrl": "/capex",
+    "reloadOk": true
+  },
+  {
+    "persona": "it",
+    "route": "/workspaces",
+    "nav": "Workspaces",
+    "loading": true,
+    "title": "Workspaces · Veridian Dynamics Spire",
+    "h1": "Workspaces|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 3,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": true,
+    "reloadUrl": "/workspaces",
+    "reloadOk": true
+  },
+  {
+    "persona": "it",
+    "route": "/decisions",
+    "nav": "Decisions",
+    "loading": true,
+    "title": "Decisions · Veridian Dynamics Spire",
+    "h1": "Decisions|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 0,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": false,
+    "reloadUrl": "/decisions",
+    "reloadOk": false
+  },
+  {
+    "persona": "it",
+    "route": "/agent-studio",
+    "nav": "Agent Studio",
+    "loading": true,
+    "title": "Agent Studio · Veridian Dynamics Spire",
+    "h1": "Agent Studio|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 7,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": true,
+    "reloadUrl": "/agent-studio",
+    "reloadOk": true
+  },
+  {
+    "persona": "it",
+    "route": "/fleet",
+    "nav": "Fleet Management",
+    "loading": true,
+    "title": "Fleet Management · Veridian Dynamics Spire",
+    "h1": "Fleet Management|Server fleet · 50 hosts|Run settings|Execution Graph|Immutable Audit Ledger|Grounding Sources|Sources for this answer",
+    "content": 50,
+    "empty": true,
+    "error": {
+      "retry": true,
+      "corr": true,
+      "alert": true
+    },
+    "retryRecovers": true,
+    "reloadUrl": "/fleet",
+    "reloadOk": true
+  }
+]

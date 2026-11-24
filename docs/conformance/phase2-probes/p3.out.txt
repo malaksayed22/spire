@@ -1,0 +1,42 @@
+A. HTTP 500 with the contract error body
+  A: failure card = ["Something did not work","The request could not be completed","Something went wrong on our side. Quote this reference if you contact support.","What you can do","Try again in a moment. If it keeps happening, quote the reference to support.","Reference","COR-DEADBEEF","","Retry","Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies"]
+  A: failure cards on screen = 1, correlation id shown = COR-DEADBEEF
+  A: raw/unsafe text present = []
+B. HTTP 502 with a non-JSON body (proxy error page)
+  B: failure card = ["Something did not work","The request could not be completed","Something went wrong on our side. Quote the reference if you contact support.","What you can do","Try again in a moment. If it keeps happening, quote the reference to support.","Reference","COR-F7D1EB81","","Retry","Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies"]
+  B: failure cards on screen = 1, correlation id shown = COR-F7D1EB81
+  B: raw/unsafe text present = []
+C. malformed NDJSON line after run.started
+  C: failure card = ["Something did not work","The answer could not be read","The server sent a message this app could not understand.","What you can do","Retry the request. If it keeps happening, quote the reference to support.","Reference","COR-D0787AC7","","Retry","Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies"]
+  C: failure cards on screen = 1, correlation id shown = COR-D0787AC7
+  C: raw/unsafe text present = []
+D. stream dies mid-way (socket reset after 3 events)
+  D: failure card = ["Something did not work","The connection was lost","The connection to the server was lost before the answer finished.","What you can do","Check your connection and retry. Nothing was changed unless you approved an action.","Reference","COR-79C31F22","","Retry","Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies"]
+  D: failure cards on screen = 1, correlation id shown = COR-79C31F22
+  D: raw/unsafe text present = []
+  D: execution graph = ["Querying Asset Mgmt MCP","Failed"]
+E. stream ends cleanly without run.finished
+  E: failure card = ["Something did not work","The connection was lost","The connection to the server was lost before the answer finished.","What you can do","Check your connection and retry. Nothing was changed unless you approved an action.","Reference","COR-3A0CA960","","Retry","Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies"]
+  E: failure cards on screen = 1, correlation id shown = COR-3A0CA960
+  E: raw/unsafe text present = []
+F. network down (request refused before any response)
+  F: failure card = ["Something did not work","The connection was lost","The connection to the server was lost before the answer finished.","What you can do","Check your connection and retry. Nothing was changed unless you approved an action.","Reference","COR-45D01937","","Retry","Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies"]
+  F: failure cards on screen = 1, correlation id shown = COR-45D01937
+  F: raw/unsafe text present = []
+G. progressive stream: rows visible while the run is in progress
+  client DOM timeline (ms after send): {"2rows":430,"5rows":2262,"done":4118}
+  server emit timeline (ms after first event): ["314 block","2128 block.append","3938 block","3938 run.finished"]
+  FIRST ROWS RENDERED BEFORE RUN FINISHED: true (by 3688ms); block.append grew the table to 5 rows: true
+H. block registry: registered extension, unknown kind (generic), invalid known kind, purchase order
+  facility_booking card (one registered component): ["Atlas 4.02:true","Dubai HQ:true","Held:true","8 people:true"]
+  unknown "weather_report" -> generic list/table: ["Weather report:true","Temp c:true","31:true","NW:true","Hour:true","—:true"]
+  invalid table -> failure card with reference: true COR-31122349
+  purchase order: ["PO-2026-0042:true","Apple Authorized Reseller:true","$4,998.00:true","Draft:true"]
+  H: raw/unsafe text present = []
+I. form block + disambiguation free text
+  required validation shown; no request sent yet = true
+  numeric validation: true
+  submit -> directive: {"scenarioId":"time-off","params":{"who":"me","days":"2","kind":"sick"}} | prompt: Book leave
+  form disabled after submit: true
+  free text -> directive: {"scenarioId":"time-off","params":{"who":"me","answer":"Riyadh"}} | prompt: Riyadh
+PAGE ERRORS: []
