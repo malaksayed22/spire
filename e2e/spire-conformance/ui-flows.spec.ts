@@ -1,5 +1,5 @@
 ﻿import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import type { PersonaId } from './api-helpers';
 
@@ -139,6 +139,122 @@ test.describe('UI-04 playground follows the design principles', () => {
     expect(await barBottomGap(page)).toBeLessThan(BAR_BOTTOM_ALLOWANCE);
     await expect(page.getByRole('button', { name: 'Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  });
+});
+
+const sidebar = (page: Page) => page.getByRole('complementary', { name: 'Context and discovery plane' });
+
+const RAIL_WIDTH = 80;
+
+/** The rail is 80px wide including the plane's own 1px border, so the plane measures 79 or 80. */
+const expectRail = async (pane: Locator) => {
+  await expect.poll(async () => (await pane.boundingBox())?.width ?? 0).toBeLessThanOrEqual(RAIL_WIDTH);
+  expect((await pane.boundingBox())?.width ?? 0).toBeGreaterThan(RAIL_WIDTH - 4);
+};
+
+test.describe('UI-05 sidebar, open and collapsed', () => {
+  test('open: brand header, role menu, session memory, and the persona and mode at the foot', async ({ page }) => {
+    await signIn(page, 'cfo');
+    const pane = sidebar(page);
+
+    await expect(pane.getByRole('heading', { name: 'Spire' })).toBeVisible();
+    await expect(pane.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
+    for (const name of ['Playground', 'Workspaces', 'Decisions', 'Agent Studio', 'CapEx Approvals']) {
+      await expect(pane.getByRole('link', { name })).toBeVisible();
+    }
+    await expect(pane.getByRole('link', { name: 'Playground' })).toHaveAttribute('aria-current', 'page');
+    await expect(pane.getByText('Session Memory')).toBeVisible();
+
+    const paneBox = await pane.boundingBox();
+    const persona = await pane.getByRole('button', { name: /^Omar Haddad.*Switch demo identity/ }).boundingBox();
+    const mode = await pane.getByRole('switch', { name: 'Executing mode' }).boundingBox();
+    const nav = await pane.getByRole('navigation', { name: 'Main navigation' }).boundingBox();
+    if (!paneBox || !persona || !mode || !nav) throw new Error('a sidebar part has no layout');
+    expect(persona.y + persona.height).toBeGreaterThan(paneBox.y + paneBox.height - 40);
+    expect(mode.y).toBeLessThan(persona.y);
+    expect(nav.y + nav.height).toBeLessThan(mode.y);
+  });
+
+  test('collapsing leaves a narrow rail of icons over labels, and expanding restores the full sidebar', async ({ page }) => {
+    await signIn(page, 'cfo');
+    const pane = sidebar(page);
+    const openWidth = (await pane.boundingBox())?.width ?? 0;
+    expect(openWidth).toBeGreaterThan(240);
+
+    await pane.getByRole('button', { name: 'Collapse sidebar' }).click();
+
+    await expectRail(pane);
+    await expect(pane.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    await expect(pane.getByText('Session Memory')).toHaveCount(0);
+    for (const name of ['Playground', 'Workspaces', 'Decisions', 'Agent Studio', 'CapEx Approvals']) {
+      await expect(pane.getByRole('link', { name })).toBeVisible();
+    }
+    await expect(pane.getByRole('link', { name: 'Playground' })).toHaveAttribute('aria-current', 'page');
+    await expect(pane.getByRole('switch', { name: 'Executing mode' })).toBeVisible();
+
+    await pane.getByRole('button', { name: 'Expand sidebar' }).click();
+
+    await expect.poll(async () => (await pane.boundingBox())?.width ?? 0).toBeGreaterThan(240);
+    await expect(pane.getByText('Session Memory')).toBeVisible();
+  });
+
+  test('no rail label is cut off', async ({ page }) => {
+    await signIn(page, 'cfo');
+    await sidebar(page).getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(sidebar(page).getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+
+    const clipped = await sidebar(page)
+      .getByRole('navigation', { name: 'Main navigation' })
+      .evaluate((nav) =>
+        [...nav.querySelectorAll('[role="link"]')]
+          .map((link) => {
+            const text = [...link.querySelectorAll('div[dir="auto"]')].pop();
+            return text && text.scrollWidth > text.clientWidth ? text.textContent : null;
+          })
+          .filter(Boolean),
+      );
+
+    expect(clipped).toEqual([]);
+  });
+
+  test('the top bar button and the rail avatar also work the sidebar', async ({ page }) => {
+    await signIn(page, 'cfo');
+    const pane = sidebar(page);
+
+    await page.getByRole('button', { name: 'Toggle left rail' }).click();
+    await expectRail(pane);
+
+    await pane.getByRole('button', { name: /Expand the sidebar to switch demo identity/ }).click();
+    await expect.poll(async () => (await pane.boundingBox())?.width ?? 0).toBeGreaterThan(240);
+  });
+
+  test('the persona card at the foot opens upwards and switches identity', async ({ page }) => {
+    await signIn(page, 'cfo');
+    const pane = sidebar(page);
+    const card = pane.getByRole('button', { name: /^Omar Haddad.*Switch demo identity/ });
+
+    await card.click();
+    const option = pane.getByRole('button', { name: /^Switch to Lina Park/ });
+    await expect(option).toBeVisible();
+    const cardBox = await card.boundingBox();
+    const optionBox = await option.boundingBox();
+    expect(cardBox && optionBox && optionBox.y < cardBox.y).toBe(true);
+
+    await option.click();
+
+    await expect(page.getByRole('heading', { name: /^(Morning|Afternoon|Evening), Lina/ })).toBeVisible();
+  });
+
+  test('on a phone the sidebar is a slide-over with the full layout and no collapse chevron', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await signIn(page, 'cfo');
+
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+
+    const pane = sidebar(page);
+    await expect(pane.getByRole('heading', { name: 'Spire' })).toBeVisible();
+    await expect(pane.getByRole('link', { name: 'CapEx Approvals' })).toBeVisible();
+    await expect(pane.getByRole('button', { name: 'Collapse sidebar' })).toHaveCount(0);
   });
 });
 

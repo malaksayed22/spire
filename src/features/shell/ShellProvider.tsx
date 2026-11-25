@@ -10,15 +10,15 @@ import { useLayoutMode } from '@/theme/useLayoutMode';
 type ShellContextValue = {
   /** Context pane as a slide-over (single-plane layouts only). */
   leftOpen: boolean;
-  /** Docked layouts: the user collapsed the left rail, so the centre reclaims its width. */
+  /** Docked layouts: the user collapsed the left sidebar to its icon rail, so the centre reclaims the width. */
   leftCollapsed: boolean;
-  /** Whether the left rail is showing, in whichever form the layout uses (docked or slide-over). */
+  /** Whether the full sidebar is showing, in whichever form the layout uses (docked or slide-over). */
   leftExpanded: boolean;
   /** Control and audit pane. Docked or slide-over depending on layout. */
   rightVisible: boolean;
   openLeft: () => void;
   closeLeft: () => void;
-  /** Collapses or expands the docked left rail, or opens or closes the slide-over on narrow screens. */
+  /** Collapses the docked sidebar to its icon rail or expands it again, or opens or closes the slide-over on narrow screens. */
   toggleLeft: () => void;
   openRight: () => void;
   toggleRight: () => void;

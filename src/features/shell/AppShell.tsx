@@ -36,7 +36,7 @@ export const AppShell = ({ children, chrome }: AppShellProps) => {
   const mode = useLayoutMode();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
-  const { leftOpen, leftCollapsed, rightVisible, closeLeft, closeRight } = useShell();
+  const { leftOpen, leftCollapsed, rightVisible, toggleLeft, closeLeft, closeRight } = useShell();
 
   // The top bar already pads for the status bar, so the planes below it must not do it a second time.
   const planeInsets = useMemo(() => (chrome ? { ...insets, top: 0 } : insets), [chrome, insets]);
@@ -48,10 +48,10 @@ export const AppShell = ({ children, chrome }: AppShellProps) => {
 
       <SafeAreaInsetsContext.Provider value={planeInsets}>
         <View style={[styles.planes, { paddingLeft: insets.left, paddingRight: insets.right }]}>
-          {chrome && mode !== 'single' && !leftCollapsed ? (
-            <View style={styles.leftDock}>
+          {chrome && mode !== 'single' ? (
+            <View style={leftCollapsed ? styles.leftRail : styles.leftDock}>
               <PlaneBoundary plane="left">
-                <SidebarPane />
+                <SidebarPane collapsed={leftCollapsed} onToggleCollapse={toggleLeft} />
               </PlaneBoundary>
             </View>
           ) : null}
@@ -99,6 +99,12 @@ const styles = StyleSheet.create({
     width: layout.leftPaneWidth,
     minWidth: layout.leftPaneMinWidth,
     maxWidth: layout.leftPaneMaxWidth,
+    backgroundColor: colors.pane,
+    borderRightWidth: 1,
+    borderRightColor: colors.border,
+  },
+  leftRail: {
+    width: layout.leftRailWidth,
     backgroundColor: colors.pane,
     borderRightWidth: 1,
     borderRightColor: colors.border,

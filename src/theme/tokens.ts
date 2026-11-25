@@ -153,6 +153,8 @@ export const layout = {
   leftPaneWidth: '18%',
   leftPaneMinWidth: 248,
   leftPaneMaxWidth: 1000,
+  /** The left plane collapsed to an icon rail: logo, icons over short labels, avatar. */
+  leftRailWidth: 80,
   rightPaneWidth: '24%',
   rightPaneMinWidth: 304,
   rightPaneMaxWidth: 1000,
