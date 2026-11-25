@@ -95,7 +95,8 @@ export const fonts = {
 } as const;
 
 export const typography = {
-  display: { fontFamily: fonts.display, fontSize: 44, lineHeight: 52, letterSpacing: -0.6 },
+  /** The Playground greeting. Inter, like all conversational text; only the brand wordmark uses the serif. */
+  display: { fontFamily: fonts.sansSemibold, fontSize: 36, lineHeight: 44, letterSpacing: -0.6 },
   wordmark: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.2 },
   title: { fontFamily: fonts.sansSemibold, fontSize: 20, lineHeight: 28, letterSpacing: -0.2 },
   heading: { fontFamily: fonts.sansSemibold, fontSize: 15, lineHeight: 22 },

@@ -71,34 +71,74 @@ test.describe('UI-00 no sign-in page', () => {
   });
 });
 
-test.describe('UI-04 playground suggestions', () => {
-  test('sit under the message box as cards, and one sends its prompt', async ({ page }) => {
+/** How far the bottom of the message box may sit above the bottom of the window (the hint line lives below it). */
+const BAR_BOTTOM_ALLOWANCE = 130;
+
+const barBottomGap = async (page: Page): Promise<number> => {
+  const box = await messageBox(page).boundingBox();
+  if (!box) throw new Error('the message box has no layout');
+  return page.viewportSize()!.height - (box.y + box.height);
+};
+
+test.describe('UI-04 playground follows the design principles', () => {
+  test('the command bar is pinned to the bottom of the plane, with the suggestions as chips just above it', async ({ page }) => {
     await signIn(page, 'cfo');
-    const cards = page.getByRole('group', { name: 'Suggested prompts' }).getByRole('button');
-    await expect(cards).toHaveCount(3);
+    const chips = page.getByRole('group', { name: 'Suggested prompts' }).getByRole('button');
+    await expect(chips).toHaveCount(3);
 
     const inputBox = await messageBox(page).boundingBox();
-    const firstCard = await cards.first().boundingBox();
-    expect(inputBox && firstCard && firstCard.y > inputBox.y + inputBox.height).toBe(true);
+    const rowBox = await page.getByRole('group', { name: 'Suggested prompts' }).boundingBox();
+    expect(await barBottomGap(page)).toBeLessThan(BAR_BOTTOM_ALLOWANCE);
+    // The chips may wrap onto two lines; as a block they end just above the bar.
+    expect(inputBox && rowBox && rowBox.y + rowBox.height <= inputBox.y && inputBox.y - (rowBox.y + rowBox.height) < 40).toBe(true);
+  });
+
+  test('the command bar spans the centre column rather than a narrow card', async ({ page }) => {
+    await signIn(page, 'cfo');
+
+    const left = await page.getByRole('complementary', { name: 'Context and discovery plane' }).boundingBox();
+    const right = await page.getByRole('complementary', { name: 'Control and audit plane' }).boundingBox();
+    const row = await page.getByRole('group', { name: 'Suggested prompts' }).boundingBox();
+    const input = await messageBox(page).boundingBox();
+    if (!left || !right || !row || !input) throw new Error('a plane or the command bar has no layout');
+
+    const centreWidth = right.x - (left.x + left.width);
+    expect(row.width).toBeGreaterThan(centreWidth * 0.9);
+    // The text field ends where the bar ends: the bar's own width is the chip row's width.
+    expect(Math.abs(input.x + input.width - (row.x + row.width))).toBeLessThan(2);
+  });
+
+  test('the greeting is set in the sans-serif used for conversation', async ({ page }) => {
+    await signIn(page, 'cfo');
+
+    const family = await page.getByRole('heading', { name: /^(Morning|Afternoon|Evening), Omar/ }).evaluate((node) => {
+      const text = node.querySelector('div') ?? node;
+      return getComputedStyle(text).fontFamily;
+    });
+
+    expect(family).toMatch(/Inter/);
+    expect(family).not.toMatch(/Instrument/);
+  });
+
+  test('a suggestion sends its prompt, and the bar stays at the bottom afterwards', async ({ page }) => {
+    await signIn(page, 'cfo');
 
     await page.getByRole('button', { name: 'What is our laptop refresh policy?' }).click();
 
-    await expect(page.getByText('What is our laptop refresh policy?').first()).toBeVisible();
     await expect(page).toHaveURL(/\/session\//);
+    await expect(page.getByText('What is our laptop refresh policy?').first()).toBeVisible();
+    expect(await barBottomGap(page)).toBeLessThan(BAR_BOTTOM_ALLOWANCE);
   });
 
-  test('stay inside the screen on a phone-width window', async ({ page }) => {
+  test('fits a phone-width window without sideways scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await signIn(page, 'cfo');
 
-    const cards = page.getByRole('group', { name: 'Suggested prompts' }).getByRole('button');
-    await expect(cards).toHaveCount(3);
-    for (const card of await cards.all()) {
-      const box = await card.boundingBox();
-      expect(box && box.x >= 0 && box.x + box.width <= 375).toBe(true);
-    }
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    expect(overflow).toBe(false);
+    const inputBox = await messageBox(page).boundingBox();
+    expect(inputBox && inputBox.x >= 0 && inputBox.x + inputBox.width <= 375).toBe(true);
+    expect(await barBottomGap(page)).toBeLessThan(BAR_BOTTOM_ALLOWANCE);
+    await expect(page.getByRole('button', { name: 'Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   });
 });
 
