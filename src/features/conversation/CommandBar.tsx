@@ -43,13 +43,13 @@ type CommandBarProps = {
   onSubmit: (submission: CommandBarSubmission) => void;
 };
 
-const inputMinHeight = { hero: 64, docked: 52 } as const satisfies Record<CommandBarVariant, number>;
+const inputMinHeight = { hero: 104, docked: 68 } as const satisfies Record<CommandBarVariant, number>;
 const MAX_INPUT_HEIGHT = 200;
 const PALETTE_PATTERN = /^\/\S*$/;
 const SHOW_IDENTITY_MIN_WIDTH = 560;
 const ACTION_SIZE = HIT_TARGET;
 /** Room the mic and send buttons take at the right of the field. */
-const ACTIONS_WIDTH = ACTION_SIZE * 2 + spacing.xs + spacing.sm * 2;
+const ACTIONS_WIDTH = ACTION_SIZE * 2 + spacing.xs + spacing.md * 2;
 
 const hasShiftKey = (event: unknown): boolean =>
   typeof event === 'object' && event !== null && 'shiftKey' in event && event.shiftKey === true;
@@ -376,7 +376,7 @@ export const CommandBar = ({ variant, disabled, placeholder, disabledReason, onS
             onKeyPress={handleKeyPress}
             onContentSizeChange={(event) => {
               if (Platform.OS === 'web') return;
-              const verticalPadding = (spacing.md + 1) * 2;
+              const verticalPadding = (hero ? spacing.xl : spacing.lg) * 2;
               setInputHeight(
                 Math.min(MAX_INPUT_HEIGHT, Math.max(minHeight, event.nativeEvent.contentSize.height + verticalPadding)),
               );
@@ -385,14 +385,14 @@ export const CommandBar = ({ variant, disabled, placeholder, disabledReason, onS
             onBlur={() => setFocused(false)}
             style={[
               styles.input,
-              hero && styles.inputHero,
+              hero ? styles.inputHero : styles.inputDocked,
               { height: inputHeight, backgroundColor: fieldSurface },
               focused && RING_STYLE,
               disabled && styles.inputDisabled,
             ]}
           />
 
-          <View style={styles.actions}>
+          <View style={[styles.actions, { bottom: hero ? spacing.lg : spacing.md }]}>
             <IconButton
               icon="mic"
               label={listening ? 'Stop dictation' : 'Dictate message'}
@@ -485,12 +485,19 @@ const styles = StyleSheet.create({
     ...typography.body,
     outlineWidth: 0,
   },
-  inputHero: { fontSize: 17, lineHeight: 26, borderRadius: 32, paddingLeft: spacing.xl },
+  inputDocked: { fontSize: 17, lineHeight: 26, borderRadius: 34, paddingTop: spacing.lg, paddingBottom: spacing.lg, paddingLeft: spacing.xl },
+  inputHero: {
+    fontSize: 20,
+    lineHeight: 30,
+    borderRadius: 40,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
+    paddingLeft: spacing.xxl,
+  },
   inputDisabled: { opacity: 0.7 },
   actions: {
     position: 'absolute',
-    right: spacing.sm,
-    bottom: spacing.xs,
+    right: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,

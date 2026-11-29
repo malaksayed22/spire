@@ -4,6 +4,7 @@ import { ChromeButton } from '@/features/chrome/ChromeButton';
 import { spacing } from '@/theme/tokens';
 import { AppText } from '@/ui/AppText';
 import { BrandMark } from './BrandMark';
+import { sidebar } from './sidebarTheme';
 
 type SidebarHeaderProps = {
   collapsed: boolean;
@@ -24,11 +25,11 @@ export const SidebarHeader = ({ collapsed, onToggle }: SidebarHeaderProps) =>
     <View style={styles.row}>
       <BrandMark />
       <View style={styles.brand}>
-        <AppText variant="title" numberOfLines={1} accessibilityRole="header">
+        <AppText variant="heading" numberOfLines={1} accessibilityRole="header" style={styles.name}>
           Spire
         </AppText>
-        <AppText variant="caption" tone="muted" numberOfLines={1}>
-          Veridian Dynamics
+        <AppText variant="caption" numberOfLines={1} style={styles.tagline}>
+          AI Butler
         </AppText>
       </View>
       {onToggle ? (
@@ -41,4 +42,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   brand: { flex: 1, minWidth: 0 },
   rail: { alignItems: 'center', gap: spacing.sm },
+  name: { color: sidebar.text, fontWeight: '700', fontSize: 16, lineHeight: 20 },
+  tagline: { color: sidebar.muted, fontSize: 11, lineHeight: 14 },
 });

@@ -38,17 +38,10 @@ export default defineConfig({
     trace: 'off',
   },
   webServer: {
-    command: 'npx tsx server/index.ts',
-    url: `http://localhost:${PORT}/api/health`,
+    // The app is self-contained: serve the exported web build (run `npm run build:web` first).
+    command: `npx serve -s dist -l ${PORT}`,
+    url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 60_000,
-    env: {
-      PORT: String(PORT),
-      SPIRE_DB: ':memory:',
-      SPIRE_STATIC_DIR: 'dist',
-      SPIRE_STEP_DELAY_SCALE: '0.2',
-      SPIRE_ENABLE_DEBUG_ROUTES: '1',
-      NODE_OPTIONS: '--disable-warning=ExperimentalWarning',
-    },
   },
 });

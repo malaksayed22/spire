@@ -40,8 +40,6 @@ yarn-error.*
 /ios
 /android
 
-# Spire server (SQLite database)
-server/data/
 
 # Playwright output
 test-results/

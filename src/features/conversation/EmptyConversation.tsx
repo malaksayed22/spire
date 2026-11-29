@@ -16,9 +16,9 @@ const NARROW_WIDTH = 560;
 const NARROW_DISPLAY = { fontSize: 28, lineHeight: 36 } as const;
 
 /**
- * The Playground before the first prompt. The greeting sits in the open space, and the same persistent command bar
- * as in a conversation is pinned to the bottom of the plane, at the full width of the centre column, with the
- * persona's suggested prompts as chips just above it. The bar never moves when the first message is sent.
+ * The Playground before the first prompt: the greeting and the large command bar, centred together in the open
+ * space, with the persona's suggested prompts as chips beneath it. Once the first message is sent the bar docks
+ * at the bottom of the conversation.
  */
 export const EmptyConversation = () => {
   const persona = useSessionInfo();
@@ -26,21 +26,22 @@ export const EmptyConversation = () => {
   const firstName = persona?.displayName.split(' ')[0] ?? '';
 
   return (
-    <>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View accessibilityRole="header">
-          <AppText variant="display" style={[styles.greetingText, width < NARROW_WIDTH && NARROW_DISPLAY]}>
-            {greeting()}, {firstName}
-          </AppText>
-        </View>
-      </ScrollView>
-      <Composer sessionId={null} session={undefined} />
-    </>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <View accessibilityRole="header">
+        <AppText variant="display" style={[styles.greetingText, width < NARROW_WIDTH && NARROW_DISPLAY]}>
+          {greeting()}, {firstName}
+        </AppText>
+      </View>
+      <View style={styles.composer}>
+        <Composer sessionId={null} session={undefined} variant="hero" />
+      </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xxl, paddingVertical: spacing.xl },
+  composer: { width: '100%' },
   greetingText: { textAlign: 'center' },
 });

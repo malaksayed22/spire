@@ -63,9 +63,12 @@ type Role = SessionInfo['role'];
 
 const BASE_MENU: readonly MenuItem[] = [
   { id: 'playground', label: 'Playground', icon: 'message-square', route: '/' },
-  { id: 'workspaces', label: 'Workspaces', icon: 'layers', route: '/workspaces' },
+  { id: 'tasks', label: 'Tasks', icon: 'clipboard', route: '/tasks' },
   { id: 'decisions', label: 'Decisions', icon: 'check-square', route: '/decisions' },
-  { id: 'agent-studio', label: 'Agent Studio', icon: 'cpu', route: '/agent-studio' },
+  { id: 'history', label: 'History', icon: 'clock', route: '/history' },
+  { id: 'news', label: 'News', icon: 'file-text', route: '/news' },
+  { id: 'agent-studio', label: 'Agent studio', icon: 'cpu', route: '/agent-studio' },
+  { id: 'workspaces', label: 'Workspaces', icon: 'layers', route: '/workspaces' },
 ];
 
 const ROLE_MENU: Readonly<Record<Role, readonly MenuItem[]>> = {

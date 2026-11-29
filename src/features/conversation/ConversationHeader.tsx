@@ -29,7 +29,7 @@ export const ConversationHeader = ({ title }: ConversationHeaderProps) => {
           </AppText>
         ) : null}
       </View>
-      {sideDocked ? null : <ModeBadge />}
+      <ModeBadge />
       <IconButton
         icon="sidebar"
         label={rightVisible ? 'Hide control and audit panel' : 'Show control and audit panel'}

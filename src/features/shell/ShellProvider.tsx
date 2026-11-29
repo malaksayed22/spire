@@ -2,9 +2,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { readPrefsJson } from '@/api/storage';
 import { useAuthStatus } from '@/state/hooks';
-import { useSpireActions, useSpireSelector } from '@/state/SpireProvider';
 import { useLayoutMode } from '@/theme/useLayoutMode';
 
 type ShellContextValue = {
@@ -49,17 +47,6 @@ const PALETTE_AFTER_NAVIGATION_MS = 250;
 
 const isConversationRoute = (pathname: string): boolean => pathname === '/' || pathname.startsWith('/session/');
 
-/** The right-pane preference as stored before the app state has loaded, so a reload does not flash the wrong state. */
-const readStoredRightPane = async (): Promise<boolean | null> => {
-  try {
-    const json = await readPrefsJson();
-    const value: unknown = json === null ? null : JSON.parse(json)?.rightPaneOpen;
-    return typeof value === 'boolean' ? value : null;
-  } catch {
-    return null;
-  }
-};
-
 type ShellProviderProps = { children: ReactNode };
 
 export const ShellProvider = ({ children }: ShellProviderProps) => {
@@ -67,12 +54,9 @@ export const ShellProvider = ({ children }: ShellProviderProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const authStatus = useAuthStatus();
-  const { updatePrefs } = useSpireActions();
-  const savedRightPane = useSpireSelector((state) => state.prefs.rightPaneOpen);
-  const [storedRightPane, setStoredRightPane] = useState<boolean | null>(null);
   const [leftOpen, setLeftOpen] = useState(false);
   const [leftCollapsed, setLeftCollapsed] = useState(false);
-  // Null means "use the saved preference or the layout's default": docked and open on wide screens, closed elsewhere.
+  // Null means "use the layout's default": open when docked, a closed slide-over elsewhere. It always starts that way.
   const [rightOverride, setRightOverride] = useState<boolean | null>(null);
   const [evidence, setEvidence] = useState<EvidenceRequest | null>(null);
   const [paletteRequest, setPaletteRequest] = useState(0);
@@ -83,38 +67,20 @@ export const ShellProvider = ({ children }: ShellProviderProps) => {
     pathnameRef.current = pathname;
   }, [pathname]);
 
-  useEffect(() => {
-    let active = true;
-    void readStoredRightPane().then((value) => {
-      if (active) setStoredRightPane(value);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   // A different person signing in starts from the defaults.
   useEffect(() => {
     if (authStatus !== 'anonymous') return;
     // Resetting UI state when the session ends is exactly what an effect on `authStatus` is for.
     /* eslint-disable react-hooks/set-state-in-effect */
     setRightOverride(null);
-    setStoredRightPane(null);
     setEvidence(null);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [authStatus]);
 
-  const rightVisible = rightOverride ?? (docked ? (savedRightPane ?? storedRightPane ?? true) : false);
+  const rightVisible = rightOverride ?? docked;
   const leftExpanded = mode === 'single' ? leftOpen : !leftCollapsed;
 
-  const setRight = useCallback(
-    (open: boolean) => {
-      setRightOverride(open);
-      // Only the docked layout remembers the choice: a slide-over is always closed when the app starts.
-      if (docked) updatePrefs({ rightPaneOpen: open });
-    },
-    [docked, updatePrefs],
-  );
+  const setRight = useCallback((open: boolean) => setRightOverride(open), []);
 
   const requestPalette = useCallback(() => {
     const bump = () => setPaletteRequest((count) => count + 1);

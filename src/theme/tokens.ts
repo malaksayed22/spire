@@ -144,17 +144,17 @@ export const durations = {
 
 /**
  * Pane geometry from the design brief: left 15-20%, centre 50-60%, right 20-25%.
- * The docked three-plane layout starts at 1280px: below that the minimum pane widths would push the
+ * The docked three-plane layout starts at 1100px: below that the minimum pane widths would push the
  * planes outside those ranges, so the right plane becomes a slide-over instead.
  */
 export const layout = {
-  threePlaneMinWidth: 1280,
+  threePlaneMinWidth: 1100,
   twoPlaneMinWidth: 768,
-  leftPaneWidth: '18%',
-  leftPaneMinWidth: 248,
+  leftPaneWidth: '16%',
+  leftPaneMinWidth: 236,
   leftPaneMaxWidth: 1000,
   /** The left plane collapsed to an icon rail: logo, icons over short labels, avatar. */
-  leftRailWidth: 80,
+  leftRailWidth: 72,
   rightPaneWidth: '24%',
   rightPaneMinWidth: 304,
   rightPaneMaxWidth: 1000,

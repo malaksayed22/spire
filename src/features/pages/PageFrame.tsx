@@ -2,9 +2,12 @@ import { useEffect, useRef } from 'react';
 import type { ComponentRef, ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useShell } from '@/features/shell/ShellProvider';
 import { titleWithApp, usePageTitle } from '@/features/shell/usePageTitle';
 import { colors, spacing } from '@/theme/tokens';
+import { useLayoutMode } from '@/theme/useLayoutMode';
 import { AppText } from '@/ui/AppText';
+import { IconButton } from '@/ui/IconButton';
 
 const CONTENT_MAX_WIDTH = 1040;
 
@@ -17,10 +20,12 @@ type PageFrameProps = {
   children: ReactNode;
 };
 
-/** The interaction plane for a non-conversation page: heading and a scrolling body. The top bar (menu, panel toggles) belongs to the shell. */
+/** The interaction plane for a non-conversation page: heading and a scrolling body. On a phone it carries the button that opens the sidebar. */
 export const PageFrame = ({ title, description, actions, children }: PageFrameProps) => {
   usePageTitle(titleWithApp(title));
   const rootRef = useRef<ComponentRef<typeof View>>(null);
+  const single = useLayoutMode() === 'single';
+  const { openLeft } = useShell();
 
   // react-native-web does not emit testID here, so the page body is marked on the DOM node for tests and tooling.
   useEffect(() => {
@@ -33,6 +38,7 @@ export const PageFrame = ({ title, description, actions, children }: PageFramePr
     <View ref={rootRef} style={styles.root}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.content}>
+          {single ? <IconButton icon="menu" label="Open navigation" onPress={openLeft} /> : null}
           <View style={styles.heading}>
             <View style={styles.headingText}>
               <AppText variant="title" accessibilityRole="header">

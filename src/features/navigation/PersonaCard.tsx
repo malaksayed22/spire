@@ -5,14 +5,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { PersonaId } from '@/domain/types';
 import { demoAccounts } from '@/features/auth/demoAccounts';
 import type { DemoAccount } from '@/features/auth/demoAccounts';
-import { raisedSurfaceColor, surfaceColor } from '@/features/chrome/surface';
 import { useSessionInfo } from '@/state/hooks';
 import { useSpireActions } from '@/state/SpireProvider';
-import { colors, HIT_TARGET, radius, spacing } from '@/theme/tokens';
+import { HIT_TARGET, radius, spacing } from '@/theme/tokens';
 import { AppText } from '@/ui/AppText';
-import { Avatar } from '@/ui/Avatar';
 import { Icon } from '@/ui/Icon';
 import { useFocusRing } from '@/ui/useFocusRing';
+import { sidebar } from './sidebarTheme';
 
 type PersonaCardProps = {
   /** The icon rail: just the avatar, which expands the sidebar so the identities can be listed. */
@@ -20,6 +19,17 @@ type PersonaCardProps = {
   onExpand?: () => void;
   onNavigate?: () => void;
 };
+
+type RoundAvatarProps = { initials: string; size?: number };
+
+/** The identity's initials in a purple circle. */
+const RoundAvatar = ({ initials, size = 36 }: RoundAvatarProps) => (
+  <View style={[styles.round, { width: size, height: size, borderRadius: size / 2 }]} accessible={false}>
+    <AppText variant="label" style={[styles.initials, { fontSize: size * 0.34 }]}>
+      {initials}
+    </AppText>
+  </View>
+);
 
 type PersonaOptionProps = { account: DemoAccount; disabled: boolean; onPress: () => void };
 
@@ -37,20 +47,17 @@ const PersonaOption = ({ account, disabled, onPress }: PersonaOptionProps) => {
       style={({ pressed, hovered }) => [
         styles.option,
         {
-          backgroundColor:
-            pressed || hovered || ringStyle !== undefined
-              ? raisedSurfaceColor({ pressed, hovered, focused: ringStyle !== undefined })
-              : 'transparent',
+          backgroundColor: pressed || hovered || ringStyle !== undefined ? sidebar.hover : 'transparent',
         },
         ringStyle,
       ]}
     >
-      <Avatar initials={account.initials} size={28} />
+      <RoundAvatar initials={account.initials} size={32} />
       <View style={styles.identity}>
-        <AppText variant="label" numberOfLines={1}>
+        <AppText variant="label" numberOfLines={1} style={styles.name}>
           {account.name}
         </AppText>
-        <AppText variant="caption" tone="muted" numberOfLines={1}>
+        <AppText variant="caption" numberOfLines={1} style={styles.title}>
           {account.title}
         </AppText>
       </View>
@@ -85,7 +92,7 @@ export const PersonaCard = ({ collapsed = false, onExpand, onNavigate }: Persona
 
   const avatar = (
     <View style={styles.avatar}>
-      <Avatar initials={persona.initials} />
+      <RoundAvatar initials={persona.initials} />
       <View style={styles.online} accessible={false} />
     </View>
   );
@@ -99,7 +106,7 @@ export const PersonaCard = ({ collapsed = false, onExpand, onNavigate }: Persona
         {...focusHandlers}
         style={({ pressed, hovered }) => [
           styles.railButton,
-          { backgroundColor: surfaceColor({ pressed, hovered, focused: ringStyle !== undefined }) },
+          { backgroundColor: pressed || hovered || ringStyle !== undefined ? sidebar.hover : 'transparent' },
           ringStyle,
         ]}
       >
@@ -136,20 +143,20 @@ export const PersonaCard = ({ collapsed = false, onExpand, onNavigate }: Persona
         {...focusHandlers}
         style={({ pressed, hovered }) => [
           styles.card,
-          { backgroundColor: surfaceColor({ pressed, hovered, focused: ringStyle !== undefined }) },
+          { backgroundColor: pressed || hovered || ringStyle !== undefined ? sidebar.hover : 'transparent' },
           ringStyle,
         ]}
       >
         {avatar}
         <View style={styles.identity}>
-          <AppText variant="heading" numberOfLines={1}>
+          <AppText variant="label" numberOfLines={1} style={styles.name}>
             {persona.displayName}
           </AppText>
-          <AppText variant="caption" tone="muted" numberOfLines={1}>
+          <AppText variant="caption" numberOfLines={1} style={styles.title}>
             {persona.title}
           </AppText>
         </View>
-        <Icon name={open ? 'chevron-down' : 'chevron-up'} />
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} />
       </Pressable>
     </View>
   );
@@ -161,7 +168,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    minHeight: 56,
+    minHeight: 52,
     padding: spacing.sm,
     borderRadius: radius.lg,
   },
@@ -174,24 +181,28 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   identity: { flex: 1, minWidth: 0 },
+  name: { color: sidebar.text, fontWeight: '700', fontSize: 14, lineHeight: 20 },
+  title: { color: sidebar.muted, fontSize: 12, lineHeight: 16 },
+  round: { alignItems: 'center', justifyContent: 'center', backgroundColor: sidebar.avatar },
+  initials: { color: sidebar.text, fontWeight: '700' },
   avatar: { position: 'relative' },
   online: {
     position: 'absolute',
     right: -2,
     bottom: -2,
-    width: 12,
-    height: 12,
+    width: 10,
+    height: 10,
     borderRadius: radius.pill,
     borderWidth: 2,
-    borderColor: colors.pane,
-    backgroundColor: colors.success,
+    borderColor: sidebar.background,
+    backgroundColor: sidebar.online,
   },
   menu: {
     padding: spacing.xs,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.raised,
+    borderColor: sidebar.divider,
+    backgroundColor: sidebar.hover,
   },
   menuLabel: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   option: {

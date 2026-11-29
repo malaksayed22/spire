@@ -1,6 +1,10 @@
-import { Redirect } from 'expo-router';
+import { HistoryPage } from '@/features/pages/HistoryPage';
+import { RouteGate } from '@/features/shell/RouteGate';
 
-/** There is no History destination: Session Memory in the left pane replaces it. Old links land on the Playground. */
-const HistoryRoute = () => <Redirect href="/" />;
+const HistoryPageRoute = () => (
+  <RouteGate route="/history">
+    <HistoryPage />
+  </RouteGate>
+);
 
-export default HistoryRoute;
+export default HistoryPageRoute;

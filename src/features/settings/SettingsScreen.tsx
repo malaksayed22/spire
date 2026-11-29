@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getApiOrigin } from '@/api/config';
 import type { Mode } from '@/contract/api';
 import { raisedSurfaceColor, surfaceColor } from '@/features/chrome/surface';
 import { describeShortcut, shortcutIds, shortcuts } from '@/features/chrome/shortcuts';
@@ -79,16 +78,16 @@ const EnvironmentSection = () => {
   const { state, retry } = useHealth();
   return (
     <Section title="Environment" description="What this app is connected to.">
-      <Fact label="Server" value={getApiOrigin() || 'Same origin as this page'} mono />
+      <Fact label="Service" value="Runs on this device" mono />
       {state.status === 'loading' ? (
         <AppText variant="caption" tone="muted" aria-live="polite">
-          Checking the server…
+          Checking the service…
         </AppText>
       ) : null}
       {state.status === 'error' ? (
         <View style={styles.stack} role="alert">
           <AppText variant="caption" tone="danger">
-            The server did not answer. Check that it is running, then try again.
+            The service did not answer. Try again.
           </AppText>
           <Button label="Retry" icon="refresh-cw" compact onPress={retry} />
         </View>
@@ -96,7 +95,7 @@ const EnvironmentSection = () => {
       {state.status === 'ready' ? (
         <>
           <Fact label="Agent" value={adapterLabels[state.health.adapter]} />
-          <Fact label="Server version" value={state.health.version} mono />
+          <Fact label="Service version" value={state.health.version} mono />
           <AppText variant="caption" tone="muted">
             {adapterNotes[state.health.adapter]}
           </AppText>

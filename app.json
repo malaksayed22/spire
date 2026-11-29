@@ -22,12 +22,12 @@
       "expo-secure-store"
     ],
     "ios": {
-      "bundleIdentifier": "com.example.spire",
+      "bundleIdentifier": "com.malak.spire",
       "supportsTablet": true,
       "buildNumber": "1"
     },
     "android": {
-      "package": "com.example.spire",
+      "package": "com.malak.spire",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0F172A",
@@ -52,15 +52,16 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "updates": {
-      "url": "https://u.expo.dev/00000000-0000-0000-0000-000000000000",
-      "fallbackToCacheTimeout": 0,
-      "checkAutomatically": "ON_LOAD"
-    },
     "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
-        "projectId": "00000000-0000-0000-0000-000000000000"
+        "projectId": "bba0c1ec-ae9c-49f2-92fc-9218d6b75613"
       }
-    }
+    },
+    "owner": "malak_alshafey"
   }
 }

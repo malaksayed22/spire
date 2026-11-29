@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { apiUrl } from './config';
+import { handleRequest } from '@/local/service';
+
 import { ApiError, newClientCorrelationId } from './errors';
 import type { ClientErrorCode } from './errors';
 
@@ -52,8 +53,6 @@ export const setUnauthorizedHandler = (handler: (() => void) | null): void => {
 
 export const notifyUnauthorized = (): void => unauthorizedHandler?.();
 
-export const authHeaders = (): Record<string, string> => (authToken ? { Authorization: `Bearer ${authToken}` } : {});
-
 /** Reads an error response into an ApiError. Anything that is not the contract's error shape becomes `internal_error`. */
 export const errorFromResponse = async (response: Pick<Response, 'status' | 'json'>): Promise<ApiError> => {
   let raw: unknown = null;
@@ -72,36 +71,22 @@ export const errorFromResponse = async (response: Pick<Response, 'status' | 'jso
 
 export const networkError = (): ApiError => new ApiError('network_error', NETWORK_MESSAGE, newClientCorrelationId());
 
-/** JSON request to the Spire API. Throws ApiError for every non-2xx response and every transport failure. */
+/**
+ * JSON request to the Spire service, which runs on this device. Throws ApiError for every non-2xx
+ * response. An already-aborted signal behaves like a dropped connection.
+ */
 export const apiFetch = async (path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<unknown> => {
-  let response: Response;
-  try {
-    response = await fetch(apiUrl(path), {
-      method,
-      signal,
-      headers: {
-        Accept: 'application/json',
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...authHeaders(),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    throw networkError();
-  }
+  if (signal?.aborted) throw networkError();
+  const response = await handleRequest({ method, path, token: authToken, body });
+  if (signal?.aborted) throw networkError();
 
-  if (!response.ok) {
-    const error = await errorFromResponse(response);
+  if (response.status >= 400) {
+    const error = await errorFromResponse({ status: response.status, json: async () => response.body });
     if (response.status === 401 && authToken !== null && path !== '/auth/login') notifyUnauthorized();
     throw error;
   }
 
-  if (response.status === 204) return null;
-  try {
-    return await response.json();
-  } catch {
-    throw new ApiError('internal_error', UNREADABLE_MESSAGE, newClientCorrelationId(), response.status);
-  }
+  return response.body;
 };
 
 /** Like apiFetch, but validates the body against a schema; a mismatch is an `invalid_payload` error. */

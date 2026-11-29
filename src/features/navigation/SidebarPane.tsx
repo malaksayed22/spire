@@ -1,16 +1,11 @@
-import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, spacing } from '@/theme/tokens';
-import { AppText } from '@/ui/AppText';
-import { Button } from '@/ui/Button';
-import { IconButton } from '@/ui/IconButton';
-import { ModeBadge } from './ModeBadge';
+import { spacing } from '@/theme/tokens';
 import { PersonaCard } from './PersonaCard';
-import { RoleNav } from './RoleNav';
-import { SessionTree } from './SessionTree';
+import { RoleNav, SettingsLink } from './RoleNav';
 import { SidebarHeader } from './SidebarHeader';
+import { sidebar } from './sidebarTheme';
 
 type SidebarPaneProps = {
   /** The icon rail instead of the full sidebar. */
@@ -22,59 +17,28 @@ type SidebarPaneProps = {
 };
 
 /**
- * Left plane (Context & Discovery): the brand, what the role can open, the Session Memory tree of what the agent has
- * already done, and at the foot the mode it runs in and who it acts for. The middle scrolls on its own; the header and
- * footer stay put. Collapsed, it becomes a narrow rail of icons over short labels.
+ * Left plane: the brand, the destinations (Playground, Tasks, Decisions, History, News, Agent studio) and at the foot
+ * who the agent acts for. The header and footer are ruled off and stay put. Settings sits just above the footer. Collapsed, it becomes a narrow rail of icons.
  */
 export const SidebarPane = ({ collapsed = false, onToggleCollapse, onNavigate }: SidebarPaneProps) => {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
-
-  const startNewConversation = () => {
-    router.push('/');
-    onNavigate?.();
-  };
+  const padding = collapsed ? styles.railPadding : styles.sidebarPadding;
 
   return (
     <View role="complementary" accessibilityLabel="Context and discovery plane" style={styles.root}>
-      <View style={[styles.header, collapsed ? styles.railPadding : styles.sidebarPadding, { paddingTop: insets.top + spacing.md }]}>
+      <View style={[styles.header, padding, { paddingTop: insets.top + spacing.md }]}>
         <SidebarHeader collapsed={collapsed} onToggle={onToggleCollapse} />
       </View>
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[styles.content, collapsed ? styles.railPadding : styles.sidebarPadding]}
-      >
+      <View style={[styles.nav, padding]}>
         <RoleNav collapsed={collapsed} onNavigate={onNavigate} />
-        {collapsed ? (
-          <View style={styles.railAction}>
-            <IconButton icon="plus" label="New conversation" onPress={startNewConversation} />
-          </View>
-        ) : (
-          <>
-            <Button label="New conversation" icon="plus" onPress={startNewConversation} />
-            <SessionTree onNavigate={onNavigate} />
-          </>
-        )}
-      </ScrollView>
+      </View>
 
-      <View
-        style={[
-          styles.footer,
-          collapsed ? styles.railPadding : styles.sidebarPadding,
-          { paddingBottom: insets.bottom + spacing.md },
-        ]}
-      >
-        {collapsed ? (
-          <ModeBadge compact />
-        ) : (
-          <View style={styles.context}>
-            <AppText variant="caption" tone="muted">
-              Agent context
-            </AppText>
-            <ModeBadge />
-          </View>
-        )}
+      <View style={[styles.settings, padding]}>
+        <SettingsLink collapsed={collapsed} onNavigate={onNavigate} />
+      </View>
+
+      <View style={[styles.footer, padding, { paddingBottom: insets.bottom + spacing.md }]}>
         <PersonaCard collapsed={collapsed} onExpand={onToggleCollapse} onNavigate={onNavigate} />
       </View>
     </View>
@@ -82,22 +46,19 @@ export const SidebarPane = ({ collapsed = false, onToggleCollapse, onNavigate }:
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, minHeight: 0 },
+  root: { flex: 1, minHeight: 0, backgroundColor: sidebar.background },
   header: {
     paddingBottom: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: sidebar.divider,
   },
-  sidebarPadding: { paddingHorizontal: spacing.lg },
+  sidebarPadding: { paddingHorizontal: spacing.md },
   railPadding: { paddingHorizontal: spacing.xs },
-  scroll: { flex: 1 },
-  content: { gap: spacing.lg, paddingVertical: spacing.lg },
-  railAction: { alignItems: 'center' },
+  nav: { flex: 1, minHeight: 0, paddingVertical: spacing.md },
+  settings: { paddingBottom: spacing.md },
   footer: {
-    gap: spacing.sm,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: sidebar.divider,
   },
-  context: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

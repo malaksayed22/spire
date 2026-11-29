@@ -1,14 +1,13 @@
 import { usePathname } from 'expo-router';
-import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlaneBoundary } from '@/features/chrome/PlaneBoundary';
-import { TopBar } from '@/features/chrome/TopBar';
 import { useGlobalShortcuts } from '@/features/chrome/useGlobalShortcuts';
 import { AuditPane } from '@/features/audit/AuditPane';
 import { SidebarPane } from '@/features/navigation/SidebarPane';
+import { sidebar } from '@/features/navigation/sidebarTheme';
 import { colors, layout } from '@/theme/tokens';
 import { useLayoutMode } from '@/theme/useLayoutMode';
 import { useShell } from './ShellProvider';
@@ -28,7 +27,7 @@ const ShortcutListener = () => {
 };
 
 /**
- * A top bar over three decoupled planes that mirror the backend: context (left), interaction (centre)
+ * Three decoupled planes that mirror the backend: context (left), interaction (centre)
  * and control and audit (right). Each plane has its own error boundary and scrolls on its own. Narrower screens
  * turn the side planes into slide-overs instead of squeezing the conversation.
  */
@@ -38,15 +37,10 @@ export const AppShell = ({ children, chrome }: AppShellProps) => {
   const pathname = usePathname();
   const { leftOpen, leftCollapsed, rightVisible, toggleLeft, closeLeft, closeRight } = useShell();
 
-  // The top bar already pads for the status bar, so the planes below it must not do it a second time.
-  const planeInsets = useMemo(() => (chrome ? { ...insets, top: 0 } : insets), [chrome, insets]);
-
   return (
     <View style={styles.root}>
-      {chrome ? <TopBar /> : null}
       {chrome ? <ShortcutListener /> : null}
 
-      <SafeAreaInsetsContext.Provider value={planeInsets}>
         <View style={[styles.planes, { paddingLeft: insets.left, paddingRight: insets.right }]}>
           {chrome && mode !== 'single' ? (
             <View style={leftCollapsed ? styles.leftRail : styles.leftDock}>
@@ -86,7 +80,6 @@ export const AppShell = ({ children, chrome }: AppShellProps) => {
             </SlideOver>
           ) : null}
         </View>
-      </SafeAreaInsetsContext.Provider>
     </View>
   );
 };
@@ -99,15 +92,15 @@ const styles = StyleSheet.create({
     width: layout.leftPaneWidth,
     minWidth: layout.leftPaneMinWidth,
     maxWidth: layout.leftPaneMaxWidth,
-    backgroundColor: colors.pane,
+    backgroundColor: sidebar.background,
     borderRightWidth: 1,
-    borderRightColor: colors.border,
+    borderRightColor: sidebar.divider,
   },
   leftRail: {
     width: layout.leftRailWidth,
-    backgroundColor: colors.pane,
+    backgroundColor: sidebar.background,
     borderRightWidth: 1,
-    borderRightColor: colors.border,
+    borderRightColor: sidebar.divider,
   },
   rightDock: {
     width: layout.rightPaneWidth,

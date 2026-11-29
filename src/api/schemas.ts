@@ -40,7 +40,7 @@ export const sessionInfoSchema: z.ZodType<SessionInfo> = z.object({
       id: z.string(),
       label: z.string(),
       icon: z.string(),
-      route: z.enum(['/', '/workspaces', '/decisions', '/agent-studio', '/fleet', '/capex']),
+      route: z.enum(['/', '/tasks', '/workspaces', '/decisions', '/history', '/news', '/agent-studio', '/fleet', '/capex']),
     }),
   ),
   suggestionSeeds: z.array(z.string()),

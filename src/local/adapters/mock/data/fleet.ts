@@ -1,7 +1,6 @@
 /** MOCK ADAPTER: simulated agent. Replace with a Bedrock-backed AgentAdapter; contract in docs/spire-agent-contract.md */
-import { createHash } from 'node:crypto';
-
 import type { FleetServer } from '@/contract';
+import { sha256Bytes } from '../../../hash';
 import type { StatusTone } from '@/domain/types';
 
 export type Server = {
@@ -37,7 +36,7 @@ const toStatus = (ageYears: number, warrantyEndYear: number): Pick<Server, 'stat
 
 /** Deterministic locally-administered MAC address derived from the host name. */
 const macFor = (host: string): string => {
-  const digest = createHash('sha1').update(host).digest();
+  const digest = sha256Bytes(host);
   const octets = [0x02, ...Array.from(digest.subarray(0, 5))];
   return octets.map((octet) => octet.toString(16).padStart(2, '0')).join(':');
 };

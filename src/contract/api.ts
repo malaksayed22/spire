@@ -41,7 +41,16 @@ export type ApiErrorBody = {
 
 export type Mode = 'read-only' | 'executing';
 
-export type AppRoute = '/' | '/workspaces' | '/decisions' | '/agent-studio' | '/fleet' | '/capex';
+export type AppRoute =
+  | '/'
+  | '/tasks'
+  | '/workspaces'
+  | '/decisions'
+  | '/history'
+  | '/news'
+  | '/agent-studio'
+  | '/fleet'
+  | '/capex';
 
 export type MenuItem = {
   id: string;

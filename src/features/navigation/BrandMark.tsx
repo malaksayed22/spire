@@ -1,29 +1,32 @@
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radius } from '@/theme/tokens';
-import { AppText } from '@/ui/AppText';
+import { sidebar } from './sidebarTheme';
 
-const SIZE = 36;
+const SIZE = 32;
 
-/** The product's mark: the wordmark's initial in a rounded square. Decorative; the name sits beside it. */
+/** The product's mark: a glowing core with crosshair lines in a dark tile. Decorative; the name sits beside it. */
 export const BrandMark = () => (
-  <View style={styles.mark} accessible={false} importantForAccessibility="no-hide-descendants">
-    <AppText variant="wordmark" style={styles.letter}>
-      S
-    </AppText>
+  <View style={styles.tile} accessible={false} importantForAccessibility="no-hide-descendants">
+    <View style={styles.horizontal} />
+    <View style={styles.vertical} />
+    <View style={styles.halo} />
+    <View style={styles.core} />
   </View>
 );
 
 const styles = StyleSheet.create({
-  mark: {
+  tile: {
     width: SIZE,
     height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.raised,
+    borderColor: sidebar.brandBorder,
+    backgroundColor: sidebar.brandTile,
   },
-  letter: { textAlign: 'center', includeFontPadding: false },
+  horizontal: { position: 'absolute', width: 20, height: 1, backgroundColor: sidebar.brandGlow, opacity: 0.7 },
+  vertical: { position: 'absolute', width: 1, height: 20, backgroundColor: sidebar.brandGlow, opacity: 0.7 },
+  halo: { position: 'absolute', width: 12, height: 12, borderRadius: 6, backgroundColor: sidebar.brandGlow, opacity: 0.35 },
+  core: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: sidebar.brandCore },
 });

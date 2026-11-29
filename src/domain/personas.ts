@@ -7,9 +7,9 @@ import type { Persona, PersonaId } from './types';
 export const personas = {
   ceo: {
     id: 'ceo',
-    name: 'Maya Chen',
+    name: 'Malak',
     title: 'Chief Executive Officer',
-    initials: 'MC',
+    initials: 'MA',
     suggestions: [
       'What decisions are awaiting my approval?',
       'I want to book time off around the long weekend',
@@ -23,9 +23,9 @@ export const personas = {
   },
   cfo: {
     id: 'cfo',
-    name: 'Omar Haddad',
+    name: 'Malak',
     title: 'Chief Financial Officer',
-    initials: 'OH',
+    initials: 'MA',
     suggestions: [
       'Cross-reference our physical MacBook inventory against Q3 vendor invoices and show discrepancies',
       'Show CapEx requests awaiting approval',
@@ -44,9 +44,9 @@ export const personas = {
   },
   it: {
     id: 'it',
-    name: 'Lina Park',
+    name: 'Malak',
     title: 'IT Operations Lead',
-    initials: 'LP',
+    initials: 'MA',
     suggestions: [
       'Show server fleet status',
       'Replace the server',
